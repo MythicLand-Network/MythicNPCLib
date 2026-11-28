@@ -45,13 +45,14 @@ public class PacketListener {
 
     public void start(NPCLib instance) {
         this.instance = instance;
-        this.packetAdapter = new PacketAdapter(instance.getPlugin(), ListenerPriority.MONITOR, PacketType.Play.Client.USE_ENTITY) {
-            @Override
-            public void onPacketReceiving(PacketEvent event) {
-                if (event.isCancelled()) return;
-                handleInteractPacket(event.getPlayer(), event.getPacket().getHandle());
-            }
-        };
+        this.packetAdapter =
+                new PacketAdapter(instance.getPlugin(), ListenerPriority.MONITOR, PacketType.Play.Client.USE_ENTITY) {
+                    @Override
+                    public void onPacketReceiving(PacketEvent event) {
+                        if (event.isCancelled()) return;
+                        handleInteractPacket(event.getPlayer(), event.getPacket().getHandle());
+                    }
+                };
         ProtocolLibrary.getProtocolManager().addPacketListener(this.packetAdapter);
     }
 

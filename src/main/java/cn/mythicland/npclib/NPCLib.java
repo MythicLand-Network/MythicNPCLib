@@ -115,8 +115,11 @@ public final class NPCLib {
      * Creates a packet NPC. Automatic visibility is disabled unless requested.
      */
     public PacketNpc createPacketNpc(Location location) {
-        return createPacketNpc(location, options -> {
-        });
+        return createPacketNpc(
+                location,
+                options -> {
+                }
+        );
     }
 
     public PacketNpc createPacketNpc(Location location, Consumer<PacketNpcOptions> configure) {
@@ -168,8 +171,11 @@ public final class NPCLib {
     }
 
     public PatrolRobot createPatrolRobot(Location location) {
-        return createPatrolRobot(location, options -> {
-        });
+        return createPatrolRobot(
+                location,
+                options -> {
+                }
+        );
     }
 
     public PatrolRobot createPatrolRobot(Location location, Consumer<PatrolRobotOptions> configure) {
@@ -182,8 +188,11 @@ public final class NPCLib {
     }
 
     public FighterRobot createFighterRobot(Location location) {
-        return createFighterRobot(location, options -> {
-        });
+        return createFighterRobot(
+                location,
+                options -> {
+                }
+        );
     }
 
     public FighterRobot createFighterRobot(Location location, Consumer<FighterRobotOptions> configure) {

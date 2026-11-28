@@ -52,7 +52,8 @@ class BotVisibilityTest {
             when(bot.getBukkitEntity()).thenReturn(body);
             when(body.getWorld()).thenReturn(world);
             when(body.getLocation()).thenAnswer(
-                    call -> new Location(world, bot.locX, bot.locY, bot.locZ, bot.yaw, bot.pitch));
+                    call -> new Location(world, bot.locX, bot.locY, bot.locZ, bot.yaw, bot.pitch)
+            );
             List<Player> viewers = new ArrayList<>();
             List<Location> eyes = new ArrayList<>();
             List<List<Packet<?>>> sent = new ArrayList<>();
@@ -73,18 +74,20 @@ class BotVisibilityTest {
                 handle.playerConnection = mock(PlayerConnection.class);
                 when(viewer.getEyeHeight()).thenReturn(1.62);
                 when(viewer.getHandle()).thenAnswer(call -> {
-                    handle.locX = viewerEye.getX();
-                    handle.locY = viewerEye.getY() - viewer.getEyeHeight();
-                    handle.locZ = viewerEye.getZ();
-                    handle.yaw = viewerEye.getYaw();
-                    handle.pitch = viewerEye.getPitch();
-                    return handle;
-                });
+                            handle.locX = viewerEye.getX();
+                            handle.locY = viewerEye.getY() - viewer.getEyeHeight();
+                            handle.locZ = viewerEye.getZ();
+                            handle.yaw = viewerEye.getYaw();
+                            handle.pitch = viewerEye.getPitch();
+                            return handle;
+                        }
+                );
                 List<Packet<?>> packets = new ArrayList<>();
                 doAnswer(call -> {
-                    packets.add(call.getArgument(0));
-                    return null;
-                })
+                            packets.add(call.getArgument(0));
+                            return null;
+                        }
+                )
                         .when(handle.playerConnection).sendPacket(any());
                 viewers.add(viewer);
                 sent.add(packets);
@@ -121,10 +124,12 @@ class BotVisibilityTest {
             for (int index = 0; index < viewers.size(); index++) {
                 assertEquals(1, visibility.spawnedAt(viewers.get(index).getUniqueId(), botId));
                 assertEquals(1,
-                        sent.get(index).stream().filter(PacketPlayOutNamedEntitySpawn.class::isInstance).count());
+                        sent.get(index).stream().filter(PacketPlayOutNamedEntitySpawn.class::isInstance).count()
+                );
             }
             for (Class<?> packetType : List.of(
-                    PacketPlayOutPlayerInfo.class, PacketPlayOutScoreboardTeam.class, PacketPlayOutNamedEntitySpawn.class
+                    PacketPlayOutPlayerInfo.class, PacketPlayOutScoreboardTeam.class,
+                    PacketPlayOutNamedEntitySpawn.class
             )) {
                 assertSame(
                         sent.getFirst().stream().filter(packetType::isInstance).findFirst().orElseThrow(),
@@ -154,18 +159,22 @@ class BotVisibilityTest {
             visibility.action(bot, 0);
             for (Class<?> packet : new Class<?>[]{PacketPlayOutEntityHeadRotation.class,
                     PacketPlayOutAnimation.class}) {
-                assertSame(sent.getFirst().stream()
+                assertSame(
+                        sent.getFirst().stream()
                                 .filter(packet::isInstance)
                                 .findFirst()
                                 .orElseThrow(),
                         sent.getLast().stream()
                                 .filter(packet::isInstance)
                                 .findFirst()
-                                .orElseThrow());
+                                .orElseThrow()
+                );
             }
             assertTrue(sent.stream()
                     .allMatch(packets -> packets.stream()
-                            .noneMatch(PacketPlayOutEntityTeleport.class::isInstance)));
+                            .noneMatch(PacketPlayOutEntityTeleport.class::isInstance)
+                    )
+            );
             sent.forEach(List::clear);
             bot.locX = 0.01;
             bot.yaw = 0.1F;
@@ -173,7 +182,8 @@ class BotVisibilityTest {
             visibility.update(bot, viewers, 1, null, Set.of(), settings, null, false);
             visibility.flush(1);
             assertTrue(sent.stream()
-                    .allMatch(List::isEmpty));
+                    .allMatch(List::isEmpty)
+            );
 
             bot.locX = 1.0 / 32;
             visibility.update(bot, viewers, 2, null, Set.of(), settings, null, false);
@@ -309,20 +319,25 @@ class BotVisibilityTest {
             visibility.flush(662);
             assertInstanceOf(PacketPlayOutEntity.PacketPlayOutRelEntityMove.class, sent.getFirst().getFirst());
             assertTrue(sent.getLast().stream()
-                    .anyMatch(PacketPlayOutNamedEntitySpawn.class::isInstance));
+                    .anyMatch(PacketPlayOutNamedEntitySpawn.class::isInstance)
+            );
             assertFalse(sent.getLast().stream()
-                    .anyMatch(PacketPlayOutEntityTeleport.class::isInstance));
+                    .anyMatch(PacketPlayOutEntityTeleport.class::isInstance)
+            );
             assertFalse(sent.getLast().stream()
-                    .anyMatch(PacketPlayOutEntity.class::isInstance));
+                    .anyMatch(PacketPlayOutEntity.class::isInstance)
+            );
 
             sent.forEach(List::clear);
             bot.locX += 1.0 / 32;
             visibility.update(bot, viewers, 1062, null, Set.of(), settings, null, false);
             visibility.flush(1062);
             assertTrue(sent.getFirst().stream()
-                    .anyMatch(PacketPlayOutEntityTeleport.class::isInstance));
+                    .anyMatch(PacketPlayOutEntityTeleport.class::isInstance)
+            );
             assertFalse(sent.getFirst().stream()
-                    .anyMatch(PacketPlayOutEntity.class::isInstance));
+                    .anyMatch(PacketPlayOutEntity.class::isInstance)
+            );
             sent.forEach(List::clear);
             bot.locX -= 129.0 / 32;
             visibility.update(bot, viewers, 1063, null, Set.of(), settings, null, false);
@@ -347,12 +362,16 @@ class BotVisibilityTest {
             for (EntityPlayer candidate : crowd)
                 visibility.update(candidate, viewers, 2000, null, Set.of(), settings, null, false);
             assertTrue(sent.stream()
-                    .allMatch(List::isEmpty));
+                    .allMatch(List::isEmpty)
+            );
             visibility.flush(2000);
             for (int index = 0; index < viewers.size(); index++) {
-                assertEquals(8, sent.get(index).stream()
-                        .filter(PacketPlayOutNamedEntitySpawn.class::isInstance)
-                        .count());
+                assertEquals(
+                        8,
+                        sent.get(index).stream()
+                                .filter(PacketPlayOutNamedEntitySpawn.class::isInstance)
+                                .count()
+                );
                 assertTrue(visibility.isVisible(viewers.get(index).getUniqueId(), crowd.getLast().getUniqueID()));
                 assertFalse(visibility.isVisible(viewers.get(index).getUniqueId(), crowd.getFirst().getUniqueID()));
             }
@@ -369,38 +388,50 @@ class BotVisibilityTest {
             );
             assertTrue(sent.stream()
                     .allMatch(packets -> packets.stream()
-                            .anyMatch(PacketPlayOutNamedEntitySpawn.class::isInstance)));
+                            .anyMatch(PacketPlayOutNamedEntitySpawn.class::isInstance)
+                    )
+            );
             sent.forEach(List::clear);
             bot.locX += 1.0 / 32;
             bot.hurtTicks = 4;
             visibility.update(bot, viewers, 2000, null, Set.of(), settings, null, false);
             for (List<Packet<?>> packets : sent) {
                 assertTrue(packets.stream()
-                        .anyMatch(PacketPlayOutEntity.PacketPlayOutRelEntityMove.class::isInstance));
+                        .anyMatch(PacketPlayOutEntity.PacketPlayOutRelEntityMove.class::isInstance)
+                );
                 assertTrue(packets.stream()
-                        .anyMatch(PacketPlayOutEntityStatus.class::isInstance));
+                        .anyMatch(PacketPlayOutEntityStatus.class::isInstance)
+                );
             }
             visibility.destroy(crowd.removeFirst());
             visibility.destroy(bot);
             assertTrue(sent.stream()
                     .allMatch(packets -> packets.stream()
-                            .anyMatch(PacketPlayOutEntityDestroy.class::isInstance)));
+                            .anyMatch(PacketPlayOutEntityDestroy.class::isInstance)
+                    )
+            );
             sent.forEach(List::clear);
             visibility.flush(2000);
             assertTrue(sent.stream()
-                    .allMatch(List::isEmpty));
+                    .allMatch(List::isEmpty)
+            );
             visibility.activity(viewers, 2001);
             for (EntityPlayer candidate : crowd)
                 visibility.update(candidate, viewers, 2001, null, Set.of(), settings, null, false);
             assertTrue(
-                    crowd.stream().anyMatch(candidate -> visibility.hasPendingReveal(candidate.getUniqueID(), 2000)));
+                    crowd.stream().anyMatch(candidate -> visibility.hasPendingReveal(candidate.getUniqueID(), 2000))
+            );
             visibility.flush(2001);
             assertFalse(
-                    crowd.stream().anyMatch(candidate -> visibility.hasPendingReveal(candidate.getUniqueID(), 2000)));
+                    crowd.stream().anyMatch(candidate -> visibility.hasPendingReveal(candidate.getUniqueID(), 2000))
+            );
             for (int index = 0; index < viewers.size(); index++) {
-                assertEquals(1, sent.get(index).stream()
-                        .filter(PacketPlayOutNamedEntitySpawn.class::isInstance)
-                        .count());
+                assertEquals(
+                        1,
+                        sent.get(index).stream()
+                                .filter(PacketPlayOutNamedEntitySpawn.class::isInstance)
+                                .count()
+                );
                 for (EntityPlayer candidate : crowd)
                     assertTrue(visibility.isVisible(viewers.get(index).getUniqueId(), candidate.getUniqueID()));
             }
@@ -414,9 +445,12 @@ class BotVisibilityTest {
             visibility.destroy(crowd.getLast());
             visibility.flush(2010);
             for (List<Packet<?>> packets : sent)
-                assertEquals(1, packets.stream()
-                        .filter(PacketPlayOutNamedEntitySpawn.class::isInstance)
-                        .count());
+                assertEquals(
+                        1,
+                        packets.stream()
+                                .filter(PacketPlayOutNamedEntitySpawn.class::isInstance)
+                                .count()
+                );
             for (Player viewer : viewers)
                 assertFalse(visibility.isVisible(viewer.getUniqueId(), crowd.getLast().getUniqueID()));
             visibility.destroy(crowd.getFirst());
@@ -427,13 +461,15 @@ class BotVisibilityTest {
             visibility.update(bot, viewers, 2020, viewers.getFirst().getUniqueId(), Set.of(), settings, null, false);
             visibility.flush(2020);
             assertTrue(sent.stream()
-                    .allMatch(List::isEmpty));
+                    .allMatch(List::isEmpty)
+            );
             when(chunks.a(any(EntityPlayer.class), anyInt(), anyInt())).thenReturn(true);
             visibility.activity(viewers, 2021);
             visibility.update(bot, viewers, 2021, viewers.getFirst().getUniqueId(), Set.of(), settings, null, false);
             visibility.flush(2021);
             assertTrue(viewers.stream()
-                    .allMatch(viewer -> visibility.isVisible(viewer.getUniqueId(), botId)));
+                    .allMatch(viewer -> visibility.isVisible(viewer.getUniqueId(), botId))
+            );
             visibility.destroy(bot);
             visibility.clear();
             settings = new Settings(32, 30, 128, 0, 70, 1, 2, 0, 1);
@@ -462,17 +498,23 @@ class BotVisibilityTest {
             hand.getTag().setString("state", "changed");
             visibility.update(bot, viewers, 2032, null, Set.of(), settings, null, true);
             for (List<Packet<?>> packets : sent)
-                assertEquals(1, packets.stream()
-                        .filter(PacketPlayOutEntityEquipment.class::isInstance)
-                        .count());
+                assertEquals(
+                        1,
+                        packets.stream()
+                                .filter(PacketPlayOutEntityEquipment.class::isInstance)
+                                .count()
+                );
             Packet<?> changedHand = sent.getFirst().stream()
                     .filter(PacketPlayOutEntityEquipment.class::isInstance)
                     .findFirst()
                     .orElseThrow();
-            assertSame(changedHand, sent.getLast().stream()
-                    .filter(PacketPlayOutEntityEquipment.class::isInstance)
-                    .findFirst()
-                    .orElseThrow());
+            assertSame(
+                    changedHand,
+                    sent.getLast().stream()
+                            .filter(PacketPlayOutEntityEquipment.class::isInstance)
+                            .findFirst()
+                            .orElseThrow()
+            );
             assertArrayEquals(initialHand, payload(firstEquipment.getFirst()));
             assertFalse(Arrays.equals(initialHand, payload(changedHand)));
             sent.forEach(List::clear);
@@ -509,9 +551,10 @@ class BotVisibilityTest {
             when(viewer.getEyeHeight()).thenReturn(1.62);
             when(viewer.canSee(any())).thenReturn(true);
             when(viewer.hasLineOfSight(any())).thenAnswer(call -> {
-                rayChecks[0]++;
-                return clearSight[0];
-            });
+                        rayChecks[0]++;
+                        return clearSight[0];
+                    }
+            );
             EntityPlayer handle = mock(EntityPlayer.class);
             handle.locY = 64;
             when(handle.u()).thenReturn(handleWorld);

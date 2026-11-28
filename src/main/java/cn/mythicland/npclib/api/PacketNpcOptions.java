@@ -12,21 +12,35 @@ public final class PacketNpcOptions {
     private boolean autoShow;
     private Villager.Profession profession;
 
-    public void skin(Skin skin) { this.skin = skin; }
+    public void skin(Skin skin) {
+        this.skin = skin;
+    }
 
-    public void text(List<String> text) { this.text = List.copyOf(Objects.requireNonNull(text, "text")); }
+    public void text(List<String> text) {
+        this.text = List.copyOf(Objects.requireNonNull(text, "text"));
+    }
 
-    public void autoShow(boolean autoShow) { this.autoShow = autoShow; }
+    public void autoShow(boolean autoShow) {
+        this.autoShow = autoShow;
+    }
 
     public void villager(Villager.Profession profession) {
         this.profession = Objects.requireNonNull(profession, "profession");
     }
 
-    public Skin skin() { return this.skin; }
+    public Skin skin() {
+        return this.skin;
+    }
 
-    public List<String> text() { return this.text; }
+    public List<String> text() {
+        return this.text;
+    }
 
-    public boolean autoShow() { return this.autoShow; }
+    public boolean autoShow() {
+        return this.autoShow;
+    }
 
-    public Villager.Profession profession() { return this.profession; }
+    public Villager.Profession profession() {
+        return this.profession;
+    }
 }

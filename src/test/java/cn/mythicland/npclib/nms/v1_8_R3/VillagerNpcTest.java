@@ -49,7 +49,8 @@ public class VillagerNpcTest {
             handle.playerConnection = connection;
             when(player.getHandle()).thenReturn(handle);
             Hologram hologram = mock(Hologram.class);
-            NPC_v1_8_R3 npc = spy(NPC_v1_8_R3.villager(mock(NPCLib.class), List.of("room"), Villager.Profession.PRIEST));
+            NPC_v1_8_R3 npc =
+                    spy(NPC_v1_8_R3.villager(mock(NPCLib.class), List.of("room"), Villager.Profession.PRIEST));
             doReturn(hologram).when(npc).getHologram(player);
             Location location = new Location(world, 12.5, 80, -4.5, 90, 0);
             try {
@@ -70,11 +71,14 @@ public class VillagerNpcTest {
                         assertEquals((int) Math.floor(location.getZ() * 32), wire.readInt());
                         wire.skipBytes(9);
                         List<DataWatcher.WatchableObject> metadata = DataWatcher.b(wire);
-                        assertEquals(Villager.Profession.PRIEST.getId(), metadata.stream()
-                                .filter(value -> value.a() == 16)
-                                .findFirst()
-                                .orElseThrow()
-                                .b());
+                        assertEquals(
+                                Villager.Profession.PRIEST.getId(),
+                                metadata.stream()
+                                        .filter(value -> value.a() == 16)
+                                        .findFirst()
+                                        .orElseThrow()
+                                        .b()
+                        );
                     } finally {
                         wire.release();
                     }

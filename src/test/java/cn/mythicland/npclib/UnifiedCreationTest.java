@@ -45,12 +45,22 @@ class UnifiedCreationTest {
         BotEntity patrolEntity = mock(BotEntity.class);
         BotEntity fighterEntity = mock(BotEntity.class);
         BotOptions patrolOptions = new BotOptions(
-                "patrol", "Patrol", null, true, (bot, source, outOfWorld) -> {
-        }, (bot, sound) -> sound.run()
+                "patrol",
+                "Patrol",
+                null,
+                true,
+                (bot, source, outOfWorld) -> {
+                },
+                (bot, sound) -> sound.run()
         );
         BotOptions fighterOptions = new BotOptions(
-                "fighter", "Fighter", null, false, (bot, source, outOfWorld) -> {
-        }, (bot, sound) -> sound.run()
+                "fighter",
+                "Fighter",
+                null,
+                false,
+                (bot, source, outOfWorld) -> {
+                },
+                (bot, sound) -> sound.run()
         );
 
         try (var bukkit = mockStatic(Bukkit.class);
@@ -86,18 +96,25 @@ class UnifiedCreationTest {
         AtomicReference<BotEntity.Options> nativeOptions = new AtomicReference<>();
         AtomicReference<Boolean> voidDeath = new AtomicReference<>();
         AtomicReference<Player> attackerSeen = new AtomicReference<>();
-        BotOptions options = new BotOptions("bot", "Bot", null, false,
+        BotOptions options = new BotOptions(
+                "bot",
+                "Bot",
+                null,
+                false,
                 (entity, attacker, outOfWorld) -> {
                     assertSame(bot, entity);
                     attackerSeen.set(attacker);
                     voidDeath.set(outOfWorld);
-                }, (entity, sound) -> sound.run());
+                },
+                (entity, sound) -> sound.run()
+        );
         try (var factory = mockStatic(BotEntity.class, CALLS_REAL_METHODS)) {
             factory.when(() -> BotEntity.create(eq(location), any(BotEntity.Options.class)))
                     .thenAnswer(call -> {
-                        nativeOptions.set(call.getArgument(1));
-                        return bot;
-                    });
+                                nativeOptions.set(call.getArgument(1));
+                                return bot;
+                            }
+                    );
             assertSame(bot, NPCLib.createExternalRobot(location, options));
             nativeOptions.get().deathHandler().accept(bot, DamageSource.OUT_OF_WORLD);
             assertEquals(Boolean.TRUE, voidDeath.get());
@@ -159,15 +176,19 @@ class UnifiedCreationTest {
              var packets = mockConstruction(PacketListener.class);
              var bots = mockConstruction(BotManager.class);
              var npcs = mockConstruction(NPC_v1_8_R3.class,
-                     (npc, context) -> constructorArguments.add(context.arguments()))) {
+                     (npc, context) -> constructorArguments.add(context.arguments())
+             )) {
             bukkit.when(Bukkit::getServer).thenReturn(server);
             bukkit.when(Bukkit::getViewDistance).thenReturn(10);
             NPCLib library = new NPCLib(plugin);
-            PacketNpc npc = library.createPacketNpc(location, options -> {
-                options.skin(skin);
-                options.text(List.of("Shop"));
-                options.autoShow(true);
-            });
+            PacketNpc npc = library.createPacketNpc(
+                    location,
+                    options -> {
+                        options.skin(skin);
+                        options.text(List.of("Shop"));
+                        options.autoShow(true);
+                    }
+            );
             NPC_v1_8_R3 created = npcs.constructed().getFirst();
             assertSame(created, npc);
             assertEquals(List.of("Shop"), constructorArguments.getFirst().get(1));

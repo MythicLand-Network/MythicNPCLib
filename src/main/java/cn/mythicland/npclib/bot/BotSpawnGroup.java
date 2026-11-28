@@ -151,21 +151,24 @@ public final class BotSpawnGroup<P, S, R> {
             Consumer<Throwable> failure
     ) {
         Ticket<P, S, R> ticket = new Ticket<>(source, respawn,
-                respawn == null ? this.nextRouteSlot++ : respawn.routeSlot());
+                respawn == null ? this.nextRouteSlot++ : respawn.routeSlot()
+        );
         this.pending.add(ticket);
         ticket.request = request.apply(source);
         ticket.request.whenComplete((result, error) -> {
-            if (!ticket.valid) return;
-            this.lifecycle.enqueue(() -> {
-                if (!this.lifecycle.running() || !ticket.valid || !this.pending.contains(ticket)) return;
-                if (error != null) {
-                    failure.accept(error);
-                } else {
-                    ticket.result = result;
-                    ticket.ready = true;
+                    if (!ticket.valid) return;
+                    this.lifecycle.enqueue(() -> {
+                                if (!this.lifecycle.running() || !ticket.valid || !this.pending.contains(ticket)) return;
+                                if (error != null) {
+                                    failure.accept(error);
+                                } else {
+                                    ticket.result = result;
+                                    ticket.ready = true;
+                                }
+                            }
+                    );
                 }
-            });
-        });
+        );
     }
 
     public void admitReady() {

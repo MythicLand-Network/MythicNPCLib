@@ -19,10 +19,10 @@ public class PlayerMoveEventListener extends HandleMoveBase implements Listener 
                 || from.getBlockZ() != to.getBlockZ() || Float.compare(
                 from.getYaw(),
                 to.getYaw()
-        ) != 0 || Float.compare(
+                ) != 0 || Float.compare(
                 from.getPitch(),
                 to.getPitch()
-        ) != 0)
+                ) != 0)
             handleMove(event.getPlayer());
     }
 

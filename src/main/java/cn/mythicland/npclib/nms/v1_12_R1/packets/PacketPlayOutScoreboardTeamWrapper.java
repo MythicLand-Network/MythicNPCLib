@@ -32,7 +32,8 @@ public class PacketPlayOutScoreboardTeamWrapper {
         Reflection.getField(packetPlayOutScoreboardTeam.getClass(), "i", int.class)
                 .set(packetPlayOutScoreboardTeam, 0);
         Reflection.FieldAccessor<Collection> collectionFieldAccessor = Reflection.getField(
-                packetPlayOutScoreboardTeam.getClass(), "h", Collection.class);
+                packetPlayOutScoreboardTeam.getClass(), "h", Collection.class
+        );
         collectionFieldAccessor.set(packetPlayOutScoreboardTeam, Collections.singletonList(name));
 
         return packetPlayOutScoreboardTeam;

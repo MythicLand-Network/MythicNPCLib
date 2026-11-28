@@ -51,7 +51,10 @@ public final class BotPathfinder {
         double arrivalHeight = .6;
         if (config.battle()) arrivalHeight = 3;
         return this.pathfinder.find(
-                start, goal, SEARCH_BUDGET, arrivalHeight,
+                start,
+                goal,
+                SEARCH_BUDGET,
+                arrivalHeight,
                 (fx, fy, fz, tx, ty, tz) -> {
                     if (!config.battle()) return true;
                     double dx = tx + .5 - config.x(), dz = tz + .5 - config.z();

@@ -38,9 +38,12 @@ public class HologramTest {
             first.setCustomName("first");
             second.setCustomName("second");
             List<Object> show = new ArrayList<>(List.of(new PacketPlayOutSpawnEntityLiving(first),
-                    new PacketPlayOutSpawnEntityLiving(second)));
+                    new PacketPlayOutSpawnEntityLiving(second)
+            )
+            );
             List<Object> hide = List.of(new PacketPlayOutEntityDestroy(first.getId()),
-                    new PacketPlayOutEntityDestroy(second.getId()));
+                    new PacketPlayOutEntityDestroy(second.getId())
+            );
             this.set(hologram, "version", MinecraftVersion.V1_8_R3);
             this.set(hologram, "customNameMethod", Reflection.getMethod(Entity.class, "setCustomName", String.class));
             this.set(hologram, "text", List.of("first", "second"));

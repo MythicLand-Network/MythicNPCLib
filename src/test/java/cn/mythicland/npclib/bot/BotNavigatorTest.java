@@ -21,10 +21,11 @@ class BotNavigatorTest {
         when(world.getMaxHeight()).thenReturn(256);
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         when(world.getBlockTypeIdAt(anyInt(), anyInt(), anyInt())).thenAnswer(call -> {
-            int x = call.getArgument(0), y = call.getArgument(1), z = call.getArgument(2);
-            if (y < 64 || x == 2 && z >= 0 && z <= 2 && y <= 65) return Material.STONE.getId();
-            return Material.AIR.getId();
-        });
+                    int x = call.getArgument(0), y = call.getArgument(1), z = call.getArgument(2);
+                    if (y < 64 || x == 2 && z >= 0 && z <= 2 && y <= 65) return Material.STONE.getId();
+                    return Material.AIR.getId();
+                }
+        );
         BotPathfinder pathfinder = spy(new BotPathfinder());
         BotNavigator.Context context = mock(BotNavigator.Context.class);
         when(context.allowed(any())).thenReturn(true);
@@ -33,10 +34,11 @@ class BotNavigatorTest {
         Location oldNode = new Location(world, -1.5, 64, .5);
         Location forwardNode = new Location(world, 6.5, 64, 3.5);
         doReturn(List.of(
-                oldNode, new Location(world, -1.5, 64, 3.5), new Location(world, .5, 64, 4.5),
-                new Location(world, 2.5, 64, 4.5), forwardNode,
-                new Location(world, 6.5, 64, 2.5), new Location(world, 6.5, 64, 1.5), goal
-        )).when(pathfinder).find(settings, start, goal);
+                        oldNode, new Location(world, -1.5, 64, 3.5), new Location(world, .5, 64, 4.5),
+                        new Location(world, 2.5, 64, 4.5), forwardNode,
+                        new Location(world, 6.5, 64, 2.5), new Location(world, 6.5, 64, 1.5), goal
+        )
+        ).when(pathfinder).find(settings, start, goal);
         BotNavigator navigator = new BotNavigator(pathfinder, 0);
         navigator.navigate(settings, start, goal, 1, 1, false, false, false, context);
 
@@ -48,9 +50,13 @@ class BotNavigatorTest {
         assertFalse(result.aborted());
         assertFalse(result.direct(), "The wall still blocks the direct approach to the patrol destination");
         assertEquals(forwardNode, result.waypoint(), "Displacement must not pull the bot back to an earlier path node");
-        assertEquals(forwardNode, navigator.navigate(
-                settings, displaced, goal, 1, 3, false, false, false, context
-        ).waypoint(), "A longer reachable segment must remain valid on subsequent updates");
+        assertEquals(
+                forwardNode,
+                navigator.navigate(
+                        settings, displaced, goal, 1, 3, false, false, false, context
+                ).waypoint(),
+                "A longer reachable segment must remain valid on subsequent updates"
+        );
         verify(context, never()).clearPath(any(), any());
         verify(context, never()).recover(any());
         verify(pathfinder).find(settings, start, goal);

@@ -16,8 +16,13 @@ public final class FighterRobotOptions {
     private Runnable deathHandler;
     private BotOptions externalControl;
 
-    public void name(String name) { this.name = Objects.requireNonNull(name, "name"); }
-    public void skin(Skin skin) { this.skin = skin; }
+    public void name(String name) {
+        this.name = Objects.requireNonNull(name, "name");
+    }
+
+    public void skin(Skin skin) {
+        this.skin = skin;
+    }
 
     public void radius(double radius) {
         if (!Double.isFinite(radius) || radius <= 0) {
@@ -33,17 +38,25 @@ public final class FighterRobotOptions {
         this.movementSpeed = speed;
     }
 
-    public void targetFilter(Predicate<Player> targets) { this.targets = Objects.requireNonNull(targets, "targets"); }
+    public void targetFilter(Predicate<Player> targets) {
+        this.targets = Objects.requireNonNull(targets, "targets");
+    }
 
-    public void onDeath(Runnable handler) { this.deathHandler = Objects.requireNonNull(handler, "handler"); }
+    public void onDeath(Runnable handler) {
+        this.deathHandler = Objects.requireNonNull(handler, "handler");
+    }
 
     /**
      * Uses the supplied entity settings and transfers movement, visibility, death and cleanup to the caller.
      * The default combat settings and library-managed lifecycle do not apply.
      */
-    public void externalControl(BotOptions options) { this.externalControl = Objects.requireNonNull(options); }
+    public void externalControl(BotOptions options) {
+        this.externalControl = Objects.requireNonNull(options);
+    }
 
-    public BotOptions externalControl() { return this.externalControl; }
+    public BotOptions externalControl() {
+        return this.externalControl;
+    }
 
     /**
      * Enables respawning after the given number of server ticks.
@@ -53,11 +66,31 @@ public final class FighterRobotOptions {
         this.respawnDelay = ticks;
     }
 
-    public String name() { return this.name; }
-    public Skin skin() { return this.skin; }
-    public double radius() { return this.radius; }
-    public double movementSpeed() { return this.movementSpeed; }
-    public Predicate<Player> targets() { return this.targets; }
-    public int respawnDelay() { return this.respawnDelay; }
-    public Runnable deathHandler() { return this.deathHandler; }
+    public String name() {
+        return this.name;
+    }
+
+    public Skin skin() {
+        return this.skin;
+    }
+
+    public double radius() {
+        return this.radius;
+    }
+
+    public double movementSpeed() {
+        return this.movementSpeed;
+    }
+
+    public Predicate<Player> targets() {
+        return this.targets;
+    }
+
+    public int respawnDelay() {
+        return this.respawnDelay;
+    }
+
+    public Runnable deathHandler() {
+        return this.deathHandler;
+    }
 }

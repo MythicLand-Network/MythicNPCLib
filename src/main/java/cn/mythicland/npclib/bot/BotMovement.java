@@ -87,7 +87,12 @@ public final class BotMovement {
         );
     }
 
-    public static Location approach(Settings config, Location location, Location opponent, UUID id) {
+    public static Location approach(
+            Settings config,
+            Location location,
+            Location opponent,
+            UUID id
+    ) {
         double dx = opponent.getX() - location.getX(), dz = opponent.getZ() - location.getZ();
         double distance = Math.hypot(dx, dz);
         double preference = Math.floorMod(id.hashCode(), 2001) / 1000.0 - 1;

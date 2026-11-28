@@ -54,7 +54,9 @@ public class BotTargetSelector {
     }
 
     public List<Player> at(Cell center, int offsetX, int offsetZ) {
-        return this.spatial.getOrDefault(new Cell(center.world(), center.x() + offsetX, center.z() + offsetZ), List.of());
+        return this.spatial.getOrDefault(new Cell(center.world(), center.x() + offsetX, center.z() + offsetZ),
+                List.of()
+        );
     }
 
     public Player search(
@@ -71,7 +73,8 @@ public class BotTargetSelector {
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
                 for (Player candidate : spatial.getOrDefault(new Cell(center.world(), center.x() + x, center.z() + z),
-                        List.of())) {
+                        List.of()
+                )) {
                     if (!validTarget.test(candidate)) continue;
                     double preference = preferenceFor.applyAsDouble(candidate);
                     if (!Double.isFinite(preference)) continue;
@@ -109,8 +112,10 @@ public class BotTargetSelector {
 
     private double targetScore(Candidate candidate) {
         return Math.log1p(
-                candidate.distanceSquared() + Math.pow(targetPressure.getOrDefault(candidate.player().getUniqueId(), 0), 2) * 6
-                        + this.targets.healthRatio(candidate.player()) * 2) - candidate.preference();
+                candidate.distanceSquared() +
+                        Math.pow(targetPressure.getOrDefault(candidate.player().getUniqueId(), 0), 2) * 6
+                        + this.targets.healthRatio(candidate.player()) * 2
+        ) - candidate.preference();
     }
 
     public Location separate(BotMovement.Settings config, Player bot, Location goal) {

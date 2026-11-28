@@ -37,7 +37,9 @@ public final class BotCollision {
         return !((CraftWorld) location.getWorld()).getHandle().a(bounds).isEmpty();
     }
 
-    /** Moves a clear position down by at most the requested distance, stopping on block collision. */
+    /**
+     * Moves a clear position down by at most the requested distance, stopping on block collision.
+     */
     public static Location descend(Location location, double distance) {
         if (!Double.isFinite(distance) || distance < 0) {
             throw new IllegalArgumentException("Invalid bot descent distance: " + distance);

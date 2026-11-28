@@ -47,11 +47,14 @@ class BotManagerTest {
         when(world.getUID()).thenReturn(UUID.randomUUID());
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
 
-        Player viewer = mock(TestPlayer.class, invocation -> {
-            if (invocation.getMethod().getName().equals("getHealth")
-                    || invocation.getMethod().getName().equals("getMaxHealth")) return 20.0;
-            return RETURNS_DEFAULTS.answer(invocation);
-        });
+        Player viewer = mock(
+                TestPlayer.class,
+                invocation -> {
+                    if (invocation.getMethod().getName().equals("getHealth")
+                            || invocation.getMethod().getName().equals("getMaxHealth")) return 20.0;
+                    return RETURNS_DEFAULTS.answer(invocation);
+                }
+        );
         when(viewer.getUniqueId()).thenReturn(UUID.randomUUID());
         when(viewer.getWorld()).thenReturn(world);
         when(viewer.getLocation()).thenReturn(new Location(world, 2, 64, 0));
@@ -63,18 +66,22 @@ class BotManagerTest {
         try (var bukkit = mockStatic(Bukkit.class);
              var factory = mockStatic(BotEntity.class);
              var visibility = mockConstruction(BotVisibility.class);
-             var paths = mockConstruction(BotPathfinder.class, (path, context) -> {
-                 when(path.canWalkDirectly(any(), any())).thenReturn(true);
-                 when(path.isWalkable(any())).thenReturn(true);
-             })) {
+             var paths = mockConstruction(
+                     BotPathfinder.class,
+                     (path, context) -> {
+                         when(path.canWalkDirectly(any(), any())).thenReturn(true);
+                         when(path.isWalkable(any())).thenReturn(true);
+                     }
+             )) {
             bukkit.when(Bukkit::getOnlinePlayers).thenAnswer(call -> List.of(viewer));
             bukkit.when(Bukkit::getServer).thenReturn(server);
             bukkit.when(() -> Bukkit.getPlayer(viewer.getUniqueId())).thenReturn(viewer);
             factory.when(() -> BotEntity.create(any(Location.class), any(BotEntity.Options.class)))
                     .thenAnswer(call -> {
-                        options.add(call.getArgument(1));
-                        return entity(world, start);
-                    });
+                                options.add(call.getArgument(1));
+                                return entity(world, start);
+                            }
+                    );
 
             BotManager manager = new BotManager(plugin);
             PatrolRobotOptions patrolOptions = new PatrolRobotOptions(start);
@@ -102,7 +109,9 @@ class BotManagerTest {
             verify(respawning.entity(), atLeastOnce()).step(anyFloat(), anyFloat(), eq(1.5), anyBoolean());
             verify(respawning.entity(), never()).hit(any());
             verify(visibility.constructed().getFirst(), atLeastOnce())
-                    .update(eq(patrol.entity()), anyCollection(), anyLong(), isNull(), anySet(), any(), eq("patrol"), eq(true));
+                    .update(eq(patrol.entity()), anyCollection(), anyLong(), isNull(), anySet(), any(), eq("patrol"),
+                            eq(true)
+                    );
             AtomicInteger deaths = new AtomicInteger();
             battle.onDeath(bot -> deaths.incrementAndGet());
             options.get(1).deathHandler().accept(battle.entity(), null);
@@ -145,11 +154,12 @@ class BotManagerTest {
         when(player.getWorld()).thenReturn(world);
         when(player.getLocation()).thenReturn(location.clone());
         when(player.getEyeLocation()).thenAnswer(call -> {
-            Location eye = location.clone().add(0, 1.62, 0);
-            eye.setYaw(entity.yaw);
-            eye.setPitch(entity.pitch);
-            return eye;
-        });
+                    Location eye = location.clone().add(0, 1.62, 0);
+                    eye.setYaw(entity.yaw);
+                    eye.setPitch(entity.pitch);
+                    return eye;
+                }
+        );
         when(player.getGameMode()).thenReturn(GameMode.CREATIVE);
         when(player.hasLineOfSight(any())).thenReturn(true);
         return entity;
@@ -157,6 +167,7 @@ class BotManagerTest {
 
     private interface TestPlayer extends Player {
         double getHealth();
+
         double getMaxHealth();
     }
 }

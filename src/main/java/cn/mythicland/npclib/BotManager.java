@@ -101,7 +101,8 @@ final class BotManager implements Listener, AutoCloseable {
                 public double healthRatio(Player player) {
                     return player.getHealth() / player.getMaxHealth();
                 }
-            }, ThreadLocalRandom.current()
+            },
+            ThreadLocalRandom.current()
     );
     private final BukkitTask task;
     private long tick;
@@ -180,7 +181,8 @@ final class BotManager implements Listener, AutoCloseable {
         Objects.requireNonNull(location.getWorld(), "location world");
         Objects.requireNonNull(name, "name");
         BotEntity entity = BotEntity.create(
-                location, new BotEntity.Options(
+                location,
+                new BotEntity.Options(
                         name,
                         name,
                         skin,
@@ -293,7 +295,8 @@ final class BotManager implements Listener, AutoCloseable {
             BotEntity entity = null;
             try {
                 entity = BotEntity.create(
-                        location, new BotEntity.Options(
+                        location,
+                        new BotEntity.Options(
                                 bot.name, bot.name, bot.skin, !bot.settings.battle(),
                                 (next, damage) -> this.died(next.getUniqueID()), (next, sound) -> sound.run()
                         )
@@ -445,7 +448,7 @@ final class BotManager implements Listener, AutoCloseable {
                     && this.attack.attack(
                     this.entity, opponent, BotManager.this.tick, 2.8, 30, 10, 16,
                     ThreadLocalRandom.current()
-            )) {
+                    )) {
                 BotManager.this.visibility.action(this.entity, 0);
             }
         }

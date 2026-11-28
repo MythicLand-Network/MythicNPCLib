@@ -23,7 +23,8 @@ class BotSpawnGroupTest {
         assertEquals(0, errors.get());
         assertEquals("position", group.delayed().iterator().next().state());
         group.prepare(11, 1, 0, true, () -> "profile", ignored -> CompletableFuture.completedFuture("skin"),
-                ignored -> errors.incrementAndGet());
+                ignored -> errors.incrementAndGet()
+        );
         lifecycle.drain();
         group.admitReady();
         var ticket = group.iterator().next();
@@ -40,10 +41,12 @@ class BotSpawnGroupTest {
         BotSpawnGroup<String, String, String> group = new BotSpawnGroup<>(lifecycle);
         group.delay(10, "old position", 3);
         group.prepare(9, 1, 0, false, () -> "new", ignored -> CompletableFuture.completedFuture("skin"),
-                error -> fail(error));
+                error -> fail(error)
+        );
         assertEquals(1, group.pendingCount());
         group.prepare(10, 1, 0, false, () -> "new", ignored -> CompletableFuture.completedFuture("skin"),
-                error -> fail(error));
+                error -> fail(error)
+        );
         lifecycle.drain();
         group.admitReady();
         assertEquals("new", group.iterator().next().source());
@@ -59,10 +62,18 @@ class BotSpawnGroupTest {
         CompletableFuture<String> slowSkin = new CompletableFuture<>();
         AtomicInteger requests = new AtomicInteger();
         for (int tick = 1; tick <= 3; tick++) {
-            group.prepare(tick, target, 0, false, () -> "profile", ignored -> {
-                if (requests.getAndIncrement() == 0) return slowSkin;
-                return CompletableFuture.completedFuture("skin");
-            }, error -> fail(error));
+            group.prepare(
+                    tick,
+                    target,
+                    0,
+                    false,
+                    () -> "profile",
+                    ignored -> {
+                        if (requests.getAndIncrement() == 0) return slowSkin;
+                        return CompletableFuture.completedFuture("skin");
+                    },
+                    error -> fail(error)
+            );
             lifecycle.drain();
             group.admitReady();
             assertEquals(16 * tick, group.pendingCount());

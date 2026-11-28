@@ -36,7 +36,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
 
     public BotVisibility() {
         this(
-                player -> {}
+                player -> {
+                }
         );
     }
 
@@ -181,7 +182,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         EntityArmorStand nameplate = null;
         if (name != null) {
             nameplate = this.nameplates.computeIfAbsent(
-                    bot.getUniqueID(), id -> {
+                    bot.getUniqueID(),
+                    id -> {
                         EntityArmorStand stand = new EntityArmorStand(bot.world);
                         stand.setInvisible(true);
                         stand.setGravity(false);
@@ -242,7 +244,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
                 if (previous == null) order = viewer.nextRevealOrder++;
                 else order = previous.order();
                 viewer.pending.put(
-                        botId, new Reveal(
+                        botId,
+                        new Reveal(
                                 botId, display, tick, config.maxRevealsPerTick(), distance,
                                 order, () -> update.sync(player, viewer, pending)
                         )
@@ -367,7 +370,12 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
     }
 
     @Override
-    public long beginRemoval(BotHandle handle, long tick, int minimumVisibleTicks, Set<UUID> visibleViewers) {
+    public long beginRemoval(
+            BotHandle handle,
+            long tick,
+            int minimumVisibleTicks,
+            Set<UUID> visibleViewers
+    ) {
         BotEntity bot = (BotEntity) handle;
         UUID botId = bot.getUniqueID();
         BotAudience audience = this.audiences.get(botId);
@@ -457,7 +465,12 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         this.nameplates.remove(botId);
     }
 
-    private void hide(Player player, EntityPlayer bot, BotAudience audience, Display display) {
+    private void hide(
+            Player player,
+            EntityPlayer bot,
+            BotAudience audience,
+            Display display
+    ) {
         UUID botId = bot.getUniqueID();
         this.untrack(audience.displays, display);
         this.removeDisplay(player, botId, display, new RemovalPackets(bot, this.nameplates.get(botId)));
@@ -471,7 +484,12 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         displays.set(last.botDisplayIndex, last);
     }
 
-    private void removeDisplay(Player player, UUID botId, Display display, RemovalPackets packets) {
+    private void removeDisplay(
+            Player player,
+            UUID botId,
+            Display display,
+            RemovalPackets packets
+    ) {
         Viewer viewer = display.viewer;
         viewer.entities.remove(botId);
         if (!display.spawned) {
@@ -689,14 +707,14 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
                         this.yaw,
                         this.pitch,
                         this.onGround
-                )
+                        )
                         : new PacketPlayOutEntity.PacketPlayOutRelEntityMove(
                         this.entityId,
                         (byte) dx,
                         (byte) dy,
                         (byte) dz,
                         this.onGround
-                );
+                        );
             }
             return this.relative;
         }

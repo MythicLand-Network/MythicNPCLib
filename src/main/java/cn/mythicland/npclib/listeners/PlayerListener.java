@@ -35,10 +35,13 @@ public class PlayerListener extends HandleMoveBase implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         if (!this.instance.hasAutomaticNpcs()) return;
         Player player = event.getPlayer();
-        this.instance.getPlugin().getServer().getScheduler().runTask(this.instance.getPlugin(), () -> {
-            if (!player.isOnline()) return;
-            this.instance.showAutomaticNpcs(player);
-        });
+        this.instance.getPlugin().getServer().getScheduler().runTask(
+                this.instance.getPlugin(),
+                () -> {
+                    if (!player.isOnline()) return;
+                    this.instance.showAutomaticNpcs(player);
+                }
+        );
     }
 
     @EventHandler

@@ -69,7 +69,8 @@ public class NPC_v1_12_R1 extends NPCBase {
 
         this.packetPlayOutPlayerInfoAdd = packetPlayOutPlayerInfoWrapper
                 .create(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, gameProfile,
-                        name); // Second packet to send.
+                        name
+                ); // Second packet to send.
 
         this.packetPlayOutNamedEntitySpawn = new PacketPlayOutNamedEntitySpawnWrapper()
                 .create(uuid, location, entityId); // Third packet to send.
@@ -79,7 +80,8 @@ public class NPC_v1_12_R1 extends NPCBase {
 
         this.packetPlayOutPlayerInfoRemove = packetPlayOutPlayerInfoWrapper
                 .create(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, gameProfile,
-                        name); // Used when hiding or destroying the NPC.
+                        name
+                ); // Used when hiding or destroying the NPC.
 
         // Packet for destroying the NPC:
         this.packetPlayOutEntityDestroy = new PacketPlayOutEntityDestroy(entityId); // First packet to send.
@@ -104,14 +106,18 @@ public class NPC_v1_12_R1 extends NPCBase {
         playerConnection.sendPacket(packetPlayOutNamedEntitySpawn);
         playerConnection.sendPacket(packetPlayOutEntityHeadRotation);
         getHologram(player).show(player);
-        Bukkit.getScheduler().runTaskLater(instance.getPlugin(), () -> {
-            if (!Long.valueOf(generation).equals(this.profileGenerations.get(viewerId))) return;
-            if (!player.isOnline()) {
-                removeProfileState(viewerId);
-                return;
-            }
-            removeProfile(player);
-        }, PROFILE_REMOVE_DELAY_TICKS);
+        Bukkit.getScheduler().runTaskLater(
+                instance.getPlugin(),
+                () -> {
+                    if (!Long.valueOf(generation).equals(this.profileGenerations.get(viewerId))) return;
+                    if (!player.isOnline()) {
+                        removeProfileState(viewerId);
+                        return;
+                    }
+                    removeProfile(player);
+                },
+                PROFILE_REMOVE_DELAY_TICKS
+        );
     }
 
     @Override
@@ -186,7 +192,8 @@ public class NPC_v1_12_R1 extends NPCBase {
         newProfile.getProperties().put("textures", new Property("textures", skin.value(), skin.signature()));
         this.packetPlayOutPlayerInfoAdd =
                 new PacketPlayOutPlayerInfoWrapper().create(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER,
-                        newProfile, name);
+                        newProfile, name
+                );
 
         for (UUID shownUuid : super.getShown()) {
             Player player = Bukkit.getPlayer(shownUuid);
@@ -242,11 +249,12 @@ public class NPC_v1_12_R1 extends NPCBase {
                 float yaw = npcLocation.getYaw();
                 float pitch = npcLocation.getPitch();
                 connection.sendPacket(new PacketPlayOutEntity.PacketPlayOutEntityLook(
-                        getEntityId(),
-                        (byte) ((yaw % 360.0F) * 256.0F / 360.0F),
-                        (byte) ((pitch % 360.0F) * 256.0F / 360.0F),
-                        false
-                ));
+                                getEntityId(),
+                                (byte) ((yaw % 360.0F) * 256.0F / 360.0F),
+                                (byte) ((pitch % 360.0F) * 256.0F / 360.0F),
+                                false
+                )
+                );
                 connection.sendPacket(new PacketPlayOutEntityHeadRotationWrapper().create(npcLocation, entityId));
             }
         }

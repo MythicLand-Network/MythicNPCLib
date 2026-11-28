@@ -43,15 +43,17 @@ class PacketListenerTest {
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(player.getWorld()).thenReturn(world);
         when(player.getLocation(any(Location.class))).thenAnswer(call -> {
-            Location location = call.getArgument(0);
-            location.setWorld(world);
-            return location;
-        });
+                    Location location = call.getArgument(0);
+                    location.setWorld(world);
+                    return location;
+                }
+        );
         List<Runnable> tasks = new ArrayList<>();
         when(scheduler.runTask(eq(plugin), any(Runnable.class))).thenAnswer(call -> {
-            tasks.add(call.getArgument(1));
-            return null;
-        });
+                    tasks.add(call.getArgument(1));
+                    return null;
+                }
+        );
         ProtocolManager protocol = mock(ProtocolManager.class);
         try (var bukkit = mockStatic(Bukkit.class); var protocolLibrary = mockStatic(ProtocolLibrary.class)) {
             bukkit.when(Bukkit::getServer).thenReturn(server);

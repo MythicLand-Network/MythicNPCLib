@@ -36,7 +36,9 @@ class BotCollisionTest {
     @Test
     void actualOverlapWithCeilingOrWallRemainsBlocked() {
         CraftWorld world = worldWithCorner();
-        BotCollision collision = new BotCollision((ignored, block) -> { });
+        BotCollision collision = new BotCollision((ignored, block) -> {
+        }
+        );
         Location position = new Location(world, 36.30000001192093D, 91.20000004768372D, 96.69999998807907D);
 
         assertTrue(collision.blocked(position.clone().add(0, 0.001D, 0)));
@@ -54,15 +56,17 @@ class BotCollisionTest {
         when(world.getHandle()).thenReturn(nativeWorld);
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(call -> {
-            int x = call.getArgument(0), y = call.getArgument(1), z = call.getArgument(2);
-            return y >= 93 || x <= 35 || z >= 97 ? stone : air;
-        });
+                    int x = call.getArgument(0), y = call.getArgument(1), z = call.getArgument(2);
+                    return y >= 93 || x <= 35 || z >= 97 ? stone : air;
+                }
+        );
         when(nativeWorld.isLoaded(any(BlockPosition.class))).thenReturn(true);
         when(nativeWorld.getType(any(BlockPosition.class))).thenAnswer(call -> {
-            BlockPosition position = call.getArgument(0);
-            Block block = world.getBlockAt(position.getX(), position.getY(), position.getZ());
-            return CraftMagicNumbers.getBlock(block.getType()).fromLegacyData(block.getData());
-        });
+                    BlockPosition position = call.getArgument(0);
+                    Block block = world.getBlockAt(position.getX(), position.getY(), position.getZ());
+                    return CraftMagicNumbers.getBlock(block.getType()).fromLegacyData(block.getData());
+                }
+        );
         when(nativeWorld.a(any(AxisAlignedBB.class))).thenCallRealMethod();
         return world;
     }

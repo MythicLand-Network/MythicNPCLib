@@ -15,15 +15,17 @@ class BotLifecycleTest {
         long first = lifecycle.invalidate();
         lifecycle.start();
         lifecycle.enqueue(() -> {
-            if (lifecycle.running() && lifecycle.current(first)) delivered.incrementAndGet();
-        });
+                    if (lifecycle.running() && lifecycle.current(first)) delivered.incrementAndGet();
+                }
+        );
         lifecycle.invalidate();
         lifecycle.drain();
         assertEquals(0, delivered.get());
         long current = lifecycle.invalidate();
         lifecycle.enqueue(() -> {
-            if (lifecycle.running() && lifecycle.current(current)) delivered.incrementAndGet();
-        });
+                    if (lifecycle.running() && lifecycle.current(current)) delivered.incrementAndGet();
+                }
+        );
         lifecycle.drain();
         assertEquals(1, delivered.get());
         lifecycle.stop();

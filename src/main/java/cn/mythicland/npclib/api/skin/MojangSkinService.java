@@ -114,7 +114,8 @@ public final class MojangSkinService {
                 }
             }
             if (normalizedPlayerName.codePoints().anyMatch(codePoint ->
-                    Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.HAN)) {
+                    Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.HAN
+            )) {
                 resolvedSkin = Optional.ofNullable(this.lastKnownSkins.get(key));
                 return resolvedSkin;
             }
@@ -229,7 +230,8 @@ public final class MojangSkinService {
         connection.setUseCaches(false);
         try {
             int responseCode = connection.getResponseCode();
-            if (responseCode == HttpURLConnection.HTTP_NOT_FOUND || responseCode == HttpURLConnection.HTTP_NO_CONTENT) return "";
+            if (responseCode == HttpURLConnection.HTTP_NOT_FOUND || responseCode == HttpURLConnection.HTTP_NO_CONTENT)
+                return "";
             if (responseCode < 200 || responseCode >= 300) throw new IOException("HTTP " + responseCode);
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8)

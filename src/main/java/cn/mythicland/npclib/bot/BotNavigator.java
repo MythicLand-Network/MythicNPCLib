@@ -125,7 +125,8 @@ public final class BotNavigator {
     }
 
     private boolean shortcut(Location location) {
-        int index = this.pathfinder.furthestDirectPoint(location, this.path, this.pathIndex, PATH_SHORTCUT_RANGE_SQUARED);
+        int index =
+                this.pathfinder.furthestDirectPoint(location, this.path, this.pathIndex, PATH_SHORTCUT_RANGE_SQUARED);
         if (index < this.pathIndex) return false;
         this.pathIndex = index;
         return true;
@@ -137,7 +138,12 @@ public final class BotNavigator {
         return this.pathfinder.canWalkDirectly(location, point, segments);
     }
 
-    private List<Location> find(Settings config, Location start, Location goal, Context context) {
+    private List<Location> find(
+            Settings config,
+            Location start,
+            Location goal,
+            Context context
+    ) {
         List<Location> found = this.pathfinder.find(config, start, goal);
         if (found.stream().anyMatch(point -> !context.allowed(point))) return List.of();
         return found;

@@ -19,9 +19,13 @@ public final class PatrolRobotOptions {
         this.spawn = Objects.requireNonNull(location, "location");
     }
 
-    public void name(String name) { this.name = Objects.requireNonNull(name, "name"); }
+    public void name(String name) {
+        this.name = Objects.requireNonNull(name, "name");
+    }
 
-    public void skin(Skin skin) { this.skin = skin; }
+    public void skin(Skin skin) {
+        this.skin = skin;
+    }
 
     public void waypoints(List<Location> points) {
         this.waypoints = Objects.requireNonNull(points, "points").stream()
@@ -36,18 +40,30 @@ public final class PatrolRobotOptions {
         this.movementSpeed = speed;
     }
 
-    public void onDeath(Runnable handler) { this.deathHandler = Objects.requireNonNull(handler, "handler"); }
+    public void onDeath(Runnable handler) {
+        this.deathHandler = Objects.requireNonNull(handler, "handler");
+    }
 
     /**
      * Uses the supplied entity settings and transfers movement, visibility, death and cleanup to the caller.
      * The default patrol settings and library-managed lifecycle do not apply.
      */
-    public void externalControl(BotOptions options) { this.externalControl = Objects.requireNonNull(options); }
+    public void externalControl(BotOptions options) {
+        this.externalControl = Objects.requireNonNull(options);
+    }
 
-    public BotOptions externalControl() { return this.externalControl; }
+    public BotOptions externalControl() {
+        return this.externalControl;
+    }
 
-    public String name() { return this.name; }
-    public Skin skin() { return this.skin; }
+    public String name() {
+        return this.name;
+    }
+
+    public Skin skin() {
+        return this.skin;
+    }
+
     public List<Location> waypoints() {
         if (this.waypoints != null) return this.waypoints;
         return List.of(
@@ -55,6 +71,12 @@ public final class PatrolRobotOptions {
                 this.spawn.clone().add(2, 0, 2), this.spawn.clone().add(-2, 0, 2)
         );
     }
-    public double movementSpeed() { return this.movementSpeed; }
-    public Runnable deathHandler() { return this.deathHandler; }
+
+    public double movementSpeed() {
+        return this.movementSpeed;
+    }
+
+    public Runnable deathHandler() {
+        return this.deathHandler;
+    }
 }

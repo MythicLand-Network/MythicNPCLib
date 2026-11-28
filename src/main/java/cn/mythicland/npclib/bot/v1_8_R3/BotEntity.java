@@ -59,13 +59,18 @@ public class BotEntity extends EntityPlayer implements BotHandle {
 
     public static BotEntity create(Location location, BotOptions options) {
         return create(
-                location, new Options(
-                        options.name(), options.displayName(), options.skin(), options.walking(),
+                location,
+                new Options(
+                        options.name(),
+                        options.displayName(),
+                        options.skin(),
+                        options.walking(),
                         (bot, source) -> options.deathHandler().onDeath(
                                 bot,
                                 source.getEntity() != null &&
                                         source.getEntity().getBukkitEntity() instanceof org.bukkit.entity.Player player
-                                        ? player : null, source == DamageSource.OUT_OF_WORLD
+                                        ? player : null,
+                                source == DamageSource.OUT_OF_WORLD
                         ),
                         options.stepHandler()::accept
                 )
@@ -109,7 +114,8 @@ public class BotEntity extends EntityPlayer implements BotHandle {
             Map<UUID, ServerStatisticManager> cached =
                     (Map<UUID, ServerStatisticManager>) PLAYER_STATISTICS.get(players);
             cached.computeIfAbsent(
-                    id, ignored -> new ServerStatisticManager(server, null) {
+                    id,
+                    ignored -> new ServerStatisticManager(server, null) {
                         @Override
                         public void a() {
                         }
@@ -133,7 +139,11 @@ public class BotEntity extends EntityPlayer implements BotHandle {
         }
     }
 
-    static void releaseStatistics(PlayerList players, UUID id, ServerStatisticManager statistics) {
+    static void releaseStatistics(
+            PlayerList players,
+            UUID id,
+            ServerStatisticManager statistics
+    ) {
         try {
             @SuppressWarnings("unchecked")
             Map<UUID, ServerStatisticManager> cached =
@@ -298,7 +308,12 @@ public class BotEntity extends EntityPlayer implements BotHandle {
     }
 
     @Override
-    protected void a(double distance, boolean ground, Block block, BlockPosition position) {
+    protected void a(
+            double distance,
+            boolean ground,
+            Block block,
+            BlockPosition position
+    ) {
         fallDistance = 0;
     }
 
@@ -491,7 +506,12 @@ public class BotEntity extends EntityPlayer implements BotHandle {
         }
 
         @Override
-        public void a(EntityHuman player, int effect, BlockPosition position, int data) {
+        public void a(
+                EntityHuman player,
+                int effect,
+                BlockPosition position,
+                int data
+        ) {
             this.delegate.a(player, effect, position, data);
         }
 

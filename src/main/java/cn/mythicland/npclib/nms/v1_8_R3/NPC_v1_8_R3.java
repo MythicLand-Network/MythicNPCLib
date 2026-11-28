@@ -51,7 +51,11 @@ public class NPC_v1_8_R3 extends NPCBase {
         this(instance, lines, null);
     }
 
-    private NPC_v1_8_R3(NPCLib instance, List<String> lines, Villager.Profession villagerProfession) {
+    private NPC_v1_8_R3(
+            NPCLib instance,
+            List<String> lines,
+            Villager.Profession villagerProfession
+    ) {
         super(instance, lines);
         this.villagerProfession = villagerProfession;
     }
@@ -317,7 +321,8 @@ public class NPC_v1_8_R3 extends NPCBase {
         villager.d(entityId);
         villager.setProfession(this.villagerProfession.getId());
         villager.setPositionRotation(location.getX(), location.getY(), location.getZ(), location.getYaw(),
-                location.getPitch());
+                location.getPitch()
+        );
         villager.aK = location.getYaw();
         return new PacketPlayOutSpawnEntityLiving(villager);
     }

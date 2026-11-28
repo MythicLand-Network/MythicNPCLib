@@ -24,18 +24,28 @@ public class PacketPlayOutPlayerInfoWrapper {
     private final Reflection.ConstructorInvoker playerInfoDataConstructor =
             Reflection.getConstructor(playerInfoDataClazz,
                     packetPlayOutPlayerInfoClazz, GameProfile.class, int.class, EnumGamemode.class,
-                    IChatBaseComponent.class);
+                    IChatBaseComponent.class
+            );
 
-    public PacketPlayOutPlayerInfo create(PacketPlayOutPlayerInfo.EnumPlayerInfoAction action, GameProfile gameProfile,
-            String name) {
+    public PacketPlayOutPlayerInfo create(
+            PacketPlayOutPlayerInfo.EnumPlayerInfoAction action,
+            GameProfile gameProfile,
+            String name
+    ) {
         PacketPlayOutPlayerInfo packetPlayOutPlayerInfo = new PacketPlayOutPlayerInfo();
         Reflection.getField(packetPlayOutPlayerInfo.getClass(), "a", PacketPlayOutPlayerInfo.EnumPlayerInfoAction.class)
                 .set(packetPlayOutPlayerInfo, action);
 
         Object playerInfoData =
-                playerInfoDataConstructor.invoke(packetPlayOutPlayerInfo, gameProfile, 1, EnumGamemode.NOT_SET,
+                playerInfoDataConstructor.invoke(
+                        packetPlayOutPlayerInfo,
+                        gameProfile,
+                        1,
+                        EnumGamemode.NOT_SET,
                         IChatBaseComponent.ChatSerializer.b(
-                                "{\"text\":\"[NPC] " + name + "\",\"color\":\"dark_gray\"}"));
+                                "{\"text\":\"[NPC] " + name + "\",\"color\":\"dark_gray\"}"
+                        )
+                );
 
         Reflection.FieldAccessor<List> fieldAccessor =
                 Reflection.getField(packetPlayOutPlayerInfo.getClass(), "b", List.class);

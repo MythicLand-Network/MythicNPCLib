@@ -71,7 +71,8 @@ public abstract class NPCBase implements PacketNpc, NPCPacketHandler {
     protected Hologram getHologram(Player player) {
         Validate.notNull(player, "Player cannot be null.");
         return playerHologram.getOrDefault(player.getUniqueId(),
-                null); // If null, NMS version will return new hologram instance.
+                null
+        ); // If null, NMS version will return new hologram instance.
     }
 
     @Override

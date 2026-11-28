@@ -23,11 +23,12 @@ class BotPathfinderTest {
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         int[] reads = {0};
         when(world.getBlockTypeIdAt(anyInt(), anyInt(), anyInt())).thenAnswer(call -> {
-            reads[0]++;
-            int x = call.getArgument(0), y = call.getArgument(1);
-            if (y < 64 || x == 5 && y == 64) return Material.STONE.getId();
-            return Material.AIR.getId();
-        });
+                    reads[0]++;
+                    int x = call.getArgument(0), y = call.getArgument(1);
+                    if (y < 64 || x == 5 && y == 64) return Material.STONE.getId();
+                    return Material.AIR.getId();
+                }
+        );
         BotPathfinder pathfinder = new BotPathfinder();
         Location start = new Location(world, .5, 64, .5);
         List<Location> path = new ArrayList<>();
@@ -40,18 +41,38 @@ class BotPathfinderTest {
         }
         when(world.getBlockTypeIdAt(3, 64, 0)).thenReturn(Material.STONE.getId());
         assertEquals(0, pathfinder.furthestDirectPoint(start, path, 0, 24 * 24),
-                "A new candidate check must see a newly placed obstacle");
+                "A new candidate check must see a newly placed obstacle"
+        );
         when(world.getBlockTypeIdAt(3, 64, 0)).thenReturn(Material.AIR.getId());
         when(world.getBlockTypeIdAt(5, 64, 0)).thenReturn(Material.AIR.getId());
         assertEquals(path.size() - 1, pathfinder.furthestDirectPoint(start, path, 0, 24 * 24),
-                "Removing an obstacle must immediately restore the longer direct path");
+                "Removing an obstacle must immediately restore the longer direct path"
+        );
         assertEquals(2, pathfinder.furthestDirectPoint(start, path, 0, 6 * 6));
-        assertEquals(0, pathfinder.furthestDirectPoint(start, List.of(
-                path.getFirst(), path.get(1).clone().add(0, 1, 0), path.get(2)
-        ), 0, 24 * 24), "Direct shortcuts must stop before a required height change");
-        assertEquals(-1, pathfinder.furthestDirectPoint(start, List.of(
-                path.getFirst().clone().add(0, 1, 0), path.get(1)
-        ), 0, 24 * 24), "The first step must not be bypassed when it changes height");
+        assertEquals(
+                0,
+                pathfinder.furthestDirectPoint(
+                        start,
+                        List.of(
+                                path.getFirst(), path.get(1).clone().add(0, 1, 0), path.get(2)
+                        ),
+                        0,
+                        24 * 24
+                ),
+                "Direct shortcuts must stop before a required height change"
+        );
+        assertEquals(
+                -1,
+                pathfinder.furthestDirectPoint(
+                        start,
+                        List.of(
+                                path.getFirst().clone().add(0, 1, 0), path.get(1)
+                        ),
+                        0,
+                        24 * 24
+                ),
+                "The first step must not be bypassed when it changes height"
+        );
     }
 
     @Test
@@ -60,7 +81,8 @@ class BotPathfinderTest {
         when(world.getMaxHeight()).thenReturn(256);
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         when(world.getBlockTypeIdAt(anyInt(), anyInt(), anyInt())).thenAnswer(call ->
-                call.<Integer>getArgument(1) < 64 ? Material.STONE.getId() : Material.AIR.getId());
+                call.<Integer>getArgument(1) < 64 ? Material.STONE.getId() : Material.AIR.getId()
+        );
         BotPathfinder pathfinder = new BotPathfinder();
         Location start = new Location(world, 0, 64, 0), goal = new Location(world, 14, 64, 0);
         assertEquals(4, pathfinder.directSegments(start, goal));

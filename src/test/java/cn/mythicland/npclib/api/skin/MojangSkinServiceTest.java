@@ -26,10 +26,16 @@ public class MojangSkinServiceTest {
     @Test
     public void writesOnlyFetchedSkinToTheStoreAndReadsItAfterRestart() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/users/profiles/minecraft/TestPlayer", exchange ->
-                respond(exchange, 200, "{\"id\":\"" + UUID + "\"}"));
-        server.createContext("/session/minecraft/profile/" + UUID, exchange ->
-                respond(exchange, 200, "{\"properties\":[{\"value\":\"value\",\"signature\":\"signature\"}]}"));
+        server.createContext(
+                "/users/profiles/minecraft/TestPlayer",
+                exchange ->
+                        respond(exchange, 200, "{\"id\":\"" + UUID + "\"}")
+        );
+        server.createContext(
+                "/session/minecraft/profile/" + UUID,
+                exchange ->
+                        respond(exchange, 200, "{\"properties\":[{\"value\":\"value\",\"signature\":\"signature\"}]}")
+        );
         server.start();
         var store = mock(SkinCacheStore.class);
         var skin = new Skin("value", "signature");
@@ -42,7 +48,8 @@ public class MojangSkinServiceTest {
             assertEquals(Optional.of(skin), service.fetchSkinByPlayerName("testplayer"));
             server.stop(0);
             MojangSkinService restarted = new MojangSkinService(null,
-                    "http://127.0.0.1:1", "http://127.0.0.1:1", "http://127.0.0.1:1");
+                    "http://127.0.0.1:1", "http://127.0.0.1:1", "http://127.0.0.1:1"
+            );
             restarted.setPersistentCache(store);
             assertEquals(Optional.of(skin), restarted.fetchSkinByPlayerName("TestPlayer"));
             verify(store, times(2)).load("testplayer");
@@ -57,27 +64,39 @@ public class MojangSkinServiceTest {
     public void fallsBackToMineToolsWhenMojangFailsAndPersistsSkin() throws Exception {
         List<String> requests = new CopyOnWriteArrayList<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/users/profiles/minecraft/TestPlayer", exchange -> {
-            requests.add(exchange.getRequestURI().getPath());
-            respond(exchange, 503, "");
-        });
-        server.createContext("/session/minecraft/profile/" + UUID, exchange -> {
-            requests.add(exchange.getRequestURI().getPath());
-            respond(exchange, 503, "");
-        });
-        server.createContext("/uuid/TestPlayer", exchange -> {
-            requests.add(exchange.getRequestURI().getPath());
-            respond(exchange, 200, "{\"id\":\"" + UUID + "\",\"name\":\"TestPlayer\"}");
-        });
-        server.createContext("/profile/" + UUID, exchange -> {
-            requests.add(exchange.getRequestURI().getPath());
-            respond(
-                    exchange,
-                    200,
-                    "{\"raw\":{\"properties\":[{\"name\":\"textures\","
-                            + "\"value\":\"value\",\"signature\":\"signature\"}]}}"
-            );
-        });
+        server.createContext(
+                "/users/profiles/minecraft/TestPlayer",
+                exchange -> {
+                    requests.add(exchange.getRequestURI().getPath());
+                    respond(exchange, 503, "");
+                }
+        );
+        server.createContext(
+                "/session/minecraft/profile/" + UUID,
+                exchange -> {
+                    requests.add(exchange.getRequestURI().getPath());
+                    respond(exchange, 503, "");
+                }
+        );
+        server.createContext(
+                "/uuid/TestPlayer",
+                exchange -> {
+                    requests.add(exchange.getRequestURI().getPath());
+                    respond(exchange, 200, "{\"id\":\"" + UUID + "\",\"name\":\"TestPlayer\"}");
+                }
+        );
+        server.createContext(
+                "/profile/" + UUID,
+                exchange -> {
+                    requests.add(exchange.getRequestURI().getPath());
+                    respond(
+                            exchange,
+                            200,
+                            "{\"raw\":{\"properties\":[{\"name\":\"textures\","
+                                    + "\"value\":\"value\",\"signature\":\"signature\"}]}}"
+                    );
+                }
+        );
         server.start();
 
         Path cacheFile = Files.createTempFile("mythic-npc-skins", ".properties");
@@ -103,7 +122,8 @@ public class MojangSkinServiceTest {
                     "http://127.0.0.1:1"
             );
             assertEquals(Optional.of(new Skin("value", "signature")),
-                    cachedService.fetchSkinByPlayerName("testplayer"));
+                    cachedService.fetchSkinByPlayerName("testplayer")
+            );
         } finally {
             server.stop(0);
             Files.deleteIfExists(cacheFile);
@@ -115,8 +135,12 @@ public class MojangSkinServiceTest {
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/users/profiles/minecraft/TestPlayer", exchange -> respond(exchange, 404, ""));
         server.createContext("/uuid/TestPlayer", exchange -> respond(exchange, 200, "{\"id\":\"" + UUID + "\"}"));
-        server.createContext("/profile/" + UUID, exchange -> respond(exchange, 200,
-                "{\"raw\":{\"properties\":[{\"value\":\"value\",\"signature\":\"signature\"}]}}"));
+        server.createContext(
+                "/profile/" + UUID,
+                exchange -> respond(exchange, 200,
+                        "{\"raw\":{\"properties\":[{\"value\":\"value\",\"signature\":\"signature\"}]}}"
+                )
+        );
         server.start();
         String endpoint = "http://localhost:" + server.getAddress().getPort();
         try {
@@ -131,10 +155,13 @@ public class MojangSkinServiceTest {
     public void chineseNamesUseStoredSkinWithoutNetworkRequests() throws Exception {
         List<String> requests = new CopyOnWriteArrayList<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/", exchange -> {
-            requests.add(exchange.getRequestURI().getPath());
-            respond(exchange, 500, "");
-        });
+        server.createContext(
+                "/",
+                exchange -> {
+                    requests.add(exchange.getRequestURI().getPath());
+                    respond(exchange, 500, "");
+                }
+        );
         server.start();
         try {
             String endpoint = "http://localhost:" + server.getAddress().getPort();
@@ -157,7 +184,8 @@ public class MojangSkinServiceTest {
         List<String> requests = new CopyOnWriteArrayList<>();
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext(
-                "/", exchange -> {
+                "/",
+                exchange -> {
                     requests.add(exchange.getRequestURI().getPath());
                     respond(exchange, 503, "");
                 }
@@ -180,24 +208,40 @@ public class MojangSkinServiceTest {
     @Test
     public void timeoutUsesFallbackWithoutWarningAndReportsFailureWhenBothSourcesFail() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        server.createContext("/users/profiles/minecraft/TestPlayer", exchange -> {
-            try {
-                Thread.sleep(5500);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            }
-            exchange.close();
-        });
+        server.createContext(
+                "/users/profiles/minecraft/TestPlayer",
+                exchange -> {
+                    try {
+                        Thread.sleep(5500);
+                    } catch (InterruptedException exception) {
+                        Thread.currentThread().interrupt();
+                    }
+                    exchange.close();
+                }
+        );
         server.createContext("/uuid/TestPlayer", exchange -> respond(exchange, 200, "{\"id\":\"" + UUID + "\"}"));
-        server.createContext("/profile/" + UUID, exchange -> respond(exchange, 200,
-                "{\"raw\":{\"properties\":[{\"value\":\"value\",\"signature\":\"signature\"}]}}"));
+        server.createContext(
+                "/profile/" + UUID,
+                exchange -> respond(exchange, 200,
+                        "{\"raw\":{\"properties\":[{\"value\":\"value\",\"signature\":\"signature\"}]}}"
+                )
+        );
         server.start();
         List<LogRecord> records = new CopyOnWriteArrayList<>();
         Logger logger = Logger.getLogger(MojangSkinService.class.getName());
         Handler handler = new Handler() {
-            @Override public void publish(LogRecord record) { records.add(record); }
-            @Override public void flush() { }
-            @Override public void close() { }
+            @Override
+            public void publish(LogRecord record) {
+                records.add(record);
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
         };
         logger.addHandler(handler);
         try {
@@ -207,7 +251,8 @@ public class MojangSkinServiceTest {
             assertTrue(records.isEmpty());
             server.stop(0);
             MojangSkinService unavailable = new MojangSkinService(null,
-                    "http://127.0.0.1:1", "http://127.0.0.1:1", "http://127.0.0.1:1");
+                    "http://127.0.0.1:1", "http://127.0.0.1:1", "http://127.0.0.1:1"
+            );
             assertEquals(Optional.empty(), unavailable.fetchSkinByPlayerName("TestPlayer"));
             assertEquals(1, records.size());
             assertTrue(records.get(0).getMessage().contains("Mojang profile"));

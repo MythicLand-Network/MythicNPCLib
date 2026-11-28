@@ -63,13 +63,15 @@ public class NPCBaseTest {
             doReturn(true).when(npc).inViewOf(player);
             doReturn(true).when(npc).isLocationChunkLoaded();
             doAnswer(ignored -> {
-                hologram.hide(player);
-                return null;
-            }).when(npc).sendHidePackets(player, false);
+                        hologram.hide(player);
+                        return null;
+                    }
+            ).when(npc).sendHidePackets(player, false);
             doAnswer(ignored -> {
-                hologram.show(player);
-                return null;
-            }).when(npc).sendShowPackets(player);
+                        hologram.show(player);
+                        return null;
+                    }
+            ).when(npc).sendShowPackets(player);
             doNothing().when(npc).sendMetadataPacket(player);
             doNothing().when(npc).sendEquipmentPackets(player);
             try {
