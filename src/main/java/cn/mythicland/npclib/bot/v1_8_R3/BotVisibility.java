@@ -216,9 +216,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
             if (shouldCheckVisibility) {
                 int phaseOffset = playerId.hashCode() + bot.getId();
                 int interval = config.visibilityCheckTicks();
-                boolean checkSight = immediate || Math.floorMod(tick + phaseOffset, interval) == 0;
                 boolean clearSight = display != null && display.clearSight;
-                Visibility visibility = this.visibility(player, viewer, update, fighting, checkSight, clearSight);
+                Visibility visibility = this.visibility(player, viewer, update, fighting, immediate, phaseOffset, clearSight);
                 if (visibility == Visibility.HIDDEN) {
                     if (display != null) this.hide(player, bot, audience, display);
                     continue;
@@ -309,7 +308,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
             Viewer viewerState,
             Update update,
             boolean fighting,
-            boolean checkSight,
+            boolean immediate,
+            int phaseOffset,
             boolean clearSight
     ) {
         if (!update.chunkLoaded || !Objects.equals(player.getWorld(), update.world)) return Visibility.HIDDEN;
@@ -317,6 +317,7 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         BotVisibilitySettings config = update.config;
         EntityPlayer viewer = ((CraftPlayer) player).getHandle();
         double eyeY = viewer.locY + player.getEyeHeight();
+        if (!fighting && eyeY > config.maxViewerY()) return Visibility.HIDDEN;
         double dx = bot.locX - viewer.locX;
         double dy = bot.locY + bot.getHeadHeight() - eyeY;
         double dz = bot.locZ - viewer.locZ;
@@ -326,7 +327,6 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         if (!viewer.u().getPlayerChunkMap().a(viewer, update.chunkX, update.chunkZ)) return Visibility.HIDDEN;
         if (fighting) return Visibility.VISIBLE;
         Activity current = this.activity.get(player.getUniqueId());
-        if (eyeY > config.maxViewerY()) return Visibility.HIDDEN;
         if (current != null && update.tick - current.tick() >= config.idleSeconds() * 20L) {
             this.onIdleHidden(player);
             return Visibility.HIDDEN;
@@ -334,7 +334,9 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         if (distanceSquared <= config.nearbyDistance() * config.nearbyDistance()) return Visibility.VISIBLE;
         double dot = viewerState.viewDot(viewer.yaw, viewer.pitch, dx, dy, dz) / Math.sqrt(distanceSquared);
         if (dot < update.viewAngleCosine()) return Visibility.HIDDEN;
-        if (checkSight) clearSight = player.hasLineOfSight(update.body);
+        if (immediate || Math.floorMod(update.tick + phaseOffset, config.visibilityCheckTicks()) == 0) {
+            clearSight = player.hasLineOfSight(update.body);
+        }
         if (clearSight) return Visibility.CLEAR_SIGHT;
         return Visibility.HIDDEN;
     }
