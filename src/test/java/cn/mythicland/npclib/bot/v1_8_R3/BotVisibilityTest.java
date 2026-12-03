@@ -347,6 +347,60 @@ class BotVisibilityTest {
             visibility.destroy(bot);
             visibility.clear();
 
+            BotVisibilitySettings distantChecks = new Settings(32, 30, 128, 12, 70, 100, 1, 0, 5);
+            eyes.getFirst().setZ(1000);
+            visibility.activity(viewers, 1800);
+            visibility.update(bot, viewers, 1800, null, Set.of(), distantChecks, null, false);
+            visibility.flush(1800);
+            assertFalse(visibility.isVisible(viewers.getFirst().getUniqueId(), botId));
+            eyes.getFirst().setZ(0);
+            visibility.revealNearby(bot, List.of(viewers.getFirst()), 1800, distantChecks, null, false, 12);
+            assertTrue(
+                    visibility.isVisible(viewers.getFirst().getUniqueId(), botId),
+                    "A same-tick teleport must use the live player position without another activity pass"
+            );
+            eyes.getFirst().setZ(1000);
+            visibility.update(bot, viewers, 1800, null, Set.of(), distantChecks, null, false);
+            assertTrue(
+                    visibility.isVisible(viewers.getFirst().getUniqueId(), botId),
+                    "Moving out of range must preserve the existing visibility deadline"
+            );
+            visibility.update(
+                    bot,
+                    List.of(viewers.getLast(), viewers.getFirst()),
+                    1901, null, Set.of(), distantChecks, null, false
+            );
+            assertFalse(visibility.isVisible(viewers.getFirst().getUniqueId(), botId));
+            assertTrue(visibility.isVisible(viewers.getLast().getUniqueId(), botId));
+            eyes.getFirst().setZ(0);
+            EntityPlayer nestedBot = bot(world, 100, 5);
+            when(viewers.getLast().canSee(nestedBot.getBukkitEntity())).thenReturn(true);
+            visibility.update(
+                    nestedBot, List.of(viewers.getLast()), 1902,
+                    viewers.getLast().getUniqueId(), Set.of(), distantChecks, null, false
+            );
+            eyes.getLast().setZ(1000);
+            visibility.restoreIdle(viewers.getFirst(), 2102, 601);
+            doAnswer(
+                    call -> {
+                        visibility.update(
+                                nestedBot, List.of(viewers.getLast()), 2102,
+                                null, Set.of(), distantChecks, null, false
+                        );
+                        return null;
+                    }
+            ).when(visibility).onIdleHidden(viewers.getFirst());
+            visibility.update(bot, viewers, 2102, null, Set.of(), distantChecks, null, false);
+            assertFalse(
+                    visibility.isVisible(viewers.getLast().getUniqueId(), botId),
+                    "A nested update must not hide the outer pass's tracked-viewer marker"
+            );
+            doNothing().when(visibility).onIdleHidden(viewers.getFirst());
+            eyes.getLast().setZ(0);
+            visibility.destroy(nestedBot);
+            visibility.destroy(bot);
+            visibility.clear();
+
             settings = new Settings(32, 30, 128, 0, 70, 1, 16, 0, 5);
             List<EntityPlayer> crowd = new ArrayList<>();
             for (int index = 0; index < 10; index++) {

@@ -26,13 +26,15 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
     private final Map<UUID, BotAudience> audiences = new Object2ObjectOpenHashMap<>();
     private final Object2ObjectLinkedOpenHashMap<UUID, Viewer> viewers = new Object2ObjectLinkedOpenHashMap<>();
     private final List<Viewer> onlineViewers = new ArrayList<>();
-    private final Map<UUID, Activity> activity = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectOpenHashMap<UUID, Activity> activity = new Object2ObjectOpenHashMap<>();
+    private long oldestActivityTick = Long.MAX_VALUE;
     private final Map<UUID, EntityArmorStand> nameplates = new Object2ObjectOpenHashMap<>();
     private final Set<UUID> online = new ObjectOpenHashSet<>();
     private final Consumer<Player> idleHidden;
     private long currentTick;
     private long revealTick = Long.MIN_VALUE;
     private int reveals, revealCursor;
+    private long audiencePass;
 
     public BotVisibility() {
         this(
@@ -80,22 +82,21 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         for (Player player : players) {
             UUID id = player.getUniqueId();
             this.online.add(id);
-            Viewer viewer = this.viewers.get(id);
+            Viewer viewer = this.viewers.computeIfAbsent(id, Viewer::new);
+            viewer.player = player;
             this.onlineViewers.add(viewer);
-            if (viewer != null) {
-                viewer.pending.clear();
-                var retired = viewer.retiredTeams.object2LongEntrySet().fastIterator();
-                while (retired.hasNext()) {
-                    var entry = retired.next();
-                    if (tick < entry.getLongValue()) continue;
-                    if (removedTeams == null) removedTeams = new Object2ObjectOpenHashMap<>();
-                    PacketPlayOutScoreboardTeam packet = removedTeams.computeIfAbsent(
-                            entry.getKey(),
-                            name -> new PacketPlayOutScoreboardTeam(new Scoreboard().createTeam(name), 1)
-                    );
-                    this.send(player, packet);
-                    retired.remove();
-                }
+            viewer.pending.clear();
+            var retired = viewer.retiredTeams.object2LongEntrySet().fastIterator();
+            while (retired.hasNext()) {
+                var entry = retired.next();
+                if (tick < entry.getLongValue()) continue;
+                if (removedTeams == null) removedTeams = new Object2ObjectOpenHashMap<>();
+                PacketPlayOutScoreboardTeam packet = removedTeams.computeIfAbsent(
+                        entry.getKey(),
+                        name -> new PacketPlayOutScoreboardTeam(new Scoreboard().createTeam(name), 1)
+                );
+                this.send(player, packet);
+                retired.remove();
             }
             Location location = player.getLocation();
             Activity previous = this.activity.get(id);
@@ -107,7 +108,14 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
                 this.activity.put(id, new Activity(location, tick));
             }
         }
-        this.activity.keySet().retainAll(this.online);
+        long oldest = Long.MAX_VALUE;
+        var activities = this.activity.object2ObjectEntrySet().fastIterator();
+        while (activities.hasNext()) {
+            var entry = activities.next();
+            if (this.online.contains(entry.getKey())) oldest = Math.min(oldest, entry.getValue().tick());
+            else activities.remove();
+        }
+        this.oldestActivityTick = oldest;
         var iterator = this.viewers.values().iterator();
         while (iterator.hasNext()) {
             Viewer viewer = iterator.next();
@@ -197,18 +205,47 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         if (nameplate != null) {
             nameplate.setPosition(bot.locX, bot.locY + 1.8, bot.locZ);
         }
-        Update update = new Update(bot, nameplate, tick, config, hasEquipment);
+        Update update = new Update(bot, nameplate, tick, config, hasEquipment, audience);
         boolean immediate = immediateRadius > 0;
+        long pass = ++this.audiencePass;
+        for (int i = 0; i < audience.displays.size(); i++) {
+            audience.displays.get(i).viewer.audiencePass = pass;
+        }
         int playerIndex = 0;
         for (Player player : players) {
             int index = playerIndex++;
+            Viewer viewer = null;
+            if (index < this.onlineViewers.size()) {
+                Viewer onlineViewer = this.onlineViewers.get(index);
+                if (onlineViewer.player == player) {
+                    viewer = onlineViewer;
+                }
+            }
+            if (viewer == null) {
+                viewer = this.viewers.get(player.getUniqueId());
+            }
+            // Keep existing displays until their scheduled visibility check, even after teleporting.
+            // New audiences use live coordinates; chunk membership can lag a same-tick teleport.
+            boolean tracked = viewer != null && (viewer.audiencePass == pass
+                    || (this.audiencePass != pass && viewer.entities.containsKey(botId)));
+            if (!tracked) {
+                if (!update.world.equals(player.getWorld())) continue;
+                EntityPlayer handle = ((CraftPlayer) player).getHandle();
+                double range = config.viewDistance();
+                if (Math.abs(handle.locX - bot.locX) > range
+                        || Math.abs(handle.locZ - bot.locZ) > range) {
+                    continue;
+                }
+            }
             if (immediate) {
                 if (!update.world.equals(player.getWorld())) continue;
                 EntityPlayer handle = ((CraftPlayer) player).getHandle();
                 if (handle.h(bot) > immediateRadius * immediateRadius) continue;
             }
-            UUID playerId = player.getUniqueId();
-            Viewer viewer = this.viewerAt(index, playerId);
+            if (viewer == null) {
+                viewer = this.viewerAt(index, player.getUniqueId());
+            }
+            UUID playerId = viewer.playerId;
             boolean fighting = playerId.equals(opponent) || combatViewers.contains(playerId);
             Display display = viewer.entities.get(botId);
             boolean shouldCheckVisibility = fighting || display == null || !display.spawned
@@ -233,6 +270,7 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
             if (!immediate && !display.spawned && tick - display.revealedAt < config.spawnDelayTicks()) continue;
             if (!immediate && !display.spawned && !fighting) {
                 Display pending = display;
+                Viewer revealViewer = viewer;
                 EntityPlayer handle = ((CraftPlayer) player).getHandle();
                 double dx = handle.locX - bot.locX;
                 double dy = handle.locY + player.getEyeHeight() - bot.locY;
@@ -246,7 +284,7 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
                         botId,
                         new Reveal(
                                 botId, display, tick, config.maxRevealsPerTick(), distance,
-                                order, () -> update.sync(player, viewer, pending)
+                                order, () -> update.sync(player, revealViewer, pending)
                         )
                 );
                 continue;
@@ -346,6 +384,13 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
             this.send(player, new PacketPlayOutEntityEquipment(bot.getId(), slot, bot.getEquipment(slot)));
     }
 
+    @Override
+    public boolean mayMuteCombatSounds(UUID bot, long tick) {
+        BotAudience audience = this.audiences.get(bot);
+        return audience != null && !this.activity.isEmpty()
+                && tick - this.oldestActivityTick >= audience.config.idleSeconds() * 20;
+    }
+
     public boolean muteCombatSounds(UUID player, UUID bot, long tick) {
         BotAudience audience = this.audiences.get(bot);
         if (audience == null) return false;
@@ -432,7 +477,9 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
     }
 
     public void restoreIdle(Player player, long tick, long idleTicks) {
-        this.activity.put(player.getUniqueId(), new Activity(player.getLocation(), tick - idleTicks));
+        long activeAt = tick - idleTicks;
+        this.activity.put(player.getUniqueId(), new Activity(player.getLocation(), activeAt));
+        this.oldestActivityTick = Math.min(this.oldestActivityTick, activeAt);
     }
 
     @SuppressWarnings("ForLoopReplaceableByForEach") // Indexed access avoids iterator allocation in tick paths.
@@ -514,6 +561,7 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
 
     public void clear() {
         for (Map.Entry<UUID, Viewer> entry : this.viewers.entrySet()) {
+            if (entry.getValue().retiredTeams.isEmpty()) continue;
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null) continue;
             for (String team : entry.getValue().retiredTeams.keySet()) {
@@ -524,6 +572,7 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
         this.viewers.clear();
         this.onlineViewers.clear();
         this.activity.clear();
+        this.oldestActivityTick = Long.MAX_VALUE;
         this.online.clear();
         this.nameplates.clear();
         this.revealTick = Long.MIN_VALUE;
@@ -533,6 +582,7 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
     private static final class BotAudience {
         private final ObjectArrayList<Display> displays = new ObjectArrayList<>();
         private BotVisibilitySettings config;
+        private Movement movement, plateMovement;
 
         private BotAudience(BotVisibilitySettings config) {
             this.config = config;
@@ -595,6 +645,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
 
     private static final class Viewer {
         private final UUID playerId;
+        private Player player;
+        private long audiencePass;
         private final Map<UUID, Display> entities = new Object2ObjectOpenHashMap<>();
         private final Map<UUID, Reveal> pending = new Object2ObjectLinkedOpenHashMap<>();
         private final Object2LongOpenHashMap<String> retiredTeams = new Object2LongOpenHashMap<>();
@@ -673,6 +725,20 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
             this.yaw = (byte) (int) (entity.yaw * 256.0F / 360.0F);
             this.pitch = (byte) (int) (entity.pitch * 256.0F / 360.0F);
             this.onGround = entity.onGround;
+        }
+
+        private static Movement capture(Entity entity, Movement previous) {
+            if (previous != null
+                    && previous.entityId == entity.getId()
+                    && previous.x == MathHelper.floor(entity.locX * 32.0D)
+                    && previous.y == MathHelper.floor(entity.locY * 32.0D)
+                    && previous.z == MathHelper.floor(entity.locZ * 32.0D)
+                    && previous.yaw == (byte) (int) (entity.yaw * 256.0F / 360.0F)
+                    && previous.pitch == (byte) (int) (entity.pitch * 256.0F / 360.0F)
+                    && previous.onGround == entity.onGround) {
+                return previous;
+            }
+            return new Movement(entity);
         }
 
         private Packet<?> packet(Movement previous, boolean absolute) {
@@ -779,7 +845,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
                 EntityArmorStand nameplate,
                 long tick,
                 BotVisibilitySettings config,
-                boolean hasEquipment
+                boolean hasEquipment,
+                BotAudience audience
         ) {
             this.bot = bot;
             this.body = bot.getBukkitEntity();
@@ -791,8 +858,12 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
             this.tick = tick;
             this.config = config;
             this.hasEquipment = hasEquipment;
-            this.movement = new Movement(bot);
-            this.plateMovement = nameplate == null ? null : new Movement(nameplate);
+            this.movement = audience.movement = Movement.capture(bot, audience.movement);
+            if (nameplate == null) {
+                this.plateMovement = audience.plateMovement = null;
+            } else {
+                this.plateMovement = audience.plateMovement = Movement.capture(nameplate, audience.plateMovement);
+            }
             this.metadata = bot.getDataWatcher().a()
                     ? new PacketPlayOutEntityMetadata(bot.getId(), bot.getDataWatcher(), false) : null;
         }
