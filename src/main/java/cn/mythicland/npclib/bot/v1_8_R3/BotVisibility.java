@@ -254,7 +254,8 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
                 int phaseOffset = playerId.hashCode() + bot.getId();
                 int interval = config.visibilityCheckTicks();
                 boolean clearSight = display != null && display.clearSight;
-                Visibility visibility = this.visibility(player, viewer, update, fighting, immediate, phaseOffset, clearSight);
+                Visibility visibility =
+                        this.visibility(player, viewer, update, fighting, immediate, phaseOffset, clearSight);
                 if (visibility == Visibility.HIDDEN) {
                     if (display != null) this.hide(player, bot, audience, display);
                     continue;

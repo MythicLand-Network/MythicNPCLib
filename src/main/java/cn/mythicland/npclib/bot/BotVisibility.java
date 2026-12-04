@@ -51,7 +51,9 @@ public interface BotVisibility {
 
     void hideFrom(UUID viewer, BotHandle bot);
 
-    /** False when no tracked viewer can meet this bot's idle threshold. */
+    /**
+     * False when no tracked viewer can meet this bot's idle threshold.
+     */
     default boolean mayMuteCombatSounds(UUID bot, long tick) {
         return true;
     }
