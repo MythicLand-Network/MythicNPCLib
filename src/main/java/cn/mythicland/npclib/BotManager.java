@@ -448,7 +448,7 @@ final class BotManager implements Listener, AutoCloseable {
                     && this.attack.attack(
                     this.entity, opponent, BotManager.this.tick, 2.8, 30, 10, 16,
                     ThreadLocalRandom.current()
-                    )) {
+            )) {
                 BotManager.this.visibility.action(this.entity, 0);
             }
         }

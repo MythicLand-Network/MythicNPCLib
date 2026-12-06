@@ -253,7 +253,7 @@ public class NPC_v1_12_R1 extends NPCBase {
                                 (byte) ((yaw % 360.0F) * 256.0F / 360.0F),
                                 (byte) ((pitch % 360.0F) * 256.0F / 360.0F),
                                 false
-                )
+                        )
                 );
                 connection.sendPacket(new PacketPlayOutEntityHeadRotationWrapper().create(npcLocation, entityId));
             }

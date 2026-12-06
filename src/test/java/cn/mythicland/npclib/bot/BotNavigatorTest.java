@@ -37,7 +37,7 @@ class BotNavigatorTest {
                         oldNode, new Location(world, -1.5, 64, 3.5), new Location(world, .5, 64, 4.5),
                         new Location(world, 2.5, 64, 4.5), forwardNode,
                         new Location(world, 6.5, 64, 2.5), new Location(world, 6.5, 64, 1.5), goal
-        )
+                )
         ).when(pathfinder).find(settings, start, goal);
         BotNavigator navigator = new BotNavigator(pathfinder, 0);
         navigator.navigate(settings, start, goal, 1, 1, false, false, false, context);

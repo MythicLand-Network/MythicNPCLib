@@ -140,7 +140,7 @@ public class Hologram {
                 ENTITY_CLASS,
                 "setNoGravity",
                 boolean.class
-                )
+        )
                 : Reflection.getMethod(ENTITY_ARMOR_STAND_CLASS, "setGravity", boolean.class));
 
         Reflection.MethodInvoker SET_MARKER_METHOD = (version.isAboveOrEqual(MinecraftVersion.V1_8_R3)
@@ -148,7 +148,7 @@ public class Hologram {
                 BUKKIT_ENTITY_ARMOR_STAND_CLASS,
                 "setMarker",
                 boolean.class
-                )
+        )
                 : null);
 
         Reflection.MethodInvoker customNameVisibilityMethod =
@@ -180,7 +180,7 @@ public class Hologram {
                     double.class,
                     double.class,
                     double.class
-                    )
+            )
                     : Reflection.getConstructor(ENTITY_ARMOR_STAND_CLASS, worldClass));
         } catch (IllegalStateException exception) {
             worldClass = worldClass.getSuperclass();
@@ -192,7 +192,7 @@ public class Hologram {
                     double.class,
                     double.class,
                     double.class
-                    )
+            )
                     : Reflection.getConstructor(ENTITY_ARMOR_STAND_CLASS, worldClass));
         }
         // end #59
@@ -204,7 +204,7 @@ public class Hologram {
                     location.getX(),
                     location.getY(),
                     location.getZ()
-                    )
+            )
                     : entityArmorStandConstructor.invoke(worldServer));
 
             if (!version.isAboveOrEqual(MinecraftVersion.V1_14_R1)) {

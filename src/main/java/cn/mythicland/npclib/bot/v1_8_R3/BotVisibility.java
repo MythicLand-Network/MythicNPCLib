@@ -776,14 +776,14 @@ public class BotVisibility implements cn.mythicland.npclib.bot.BotVisibility {
                         this.yaw,
                         this.pitch,
                         this.onGround
-                        )
+                )
                         : new PacketPlayOutEntity.PacketPlayOutRelEntityMove(
                         this.entityId,
                         (byte) dx,
                         (byte) dy,
                         (byte) dz,
                         this.onGround
-                        );
+                );
             }
             return this.relative;
         }
