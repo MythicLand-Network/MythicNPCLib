@@ -46,7 +46,25 @@ class BotCollisionTest {
         assertTrue(collision.blocked(position.clone().add(0, 0, 0.001D)));
     }
 
+    @Test
+    void nativeDeathPositionTouchingWallDoesNotBecomeBlockedThroughRounding() {
+        CraftWorld world = this.worldWithCorner(-100, 94, 15);
+        List<Block> obstacles = new ArrayList<>();
+        BotCollision collision = new BotCollision((ignored, block) -> obstacles.add(block));
+        Location position = new Location(world, -64.73523860809584D, 91.39418803397368D, 14.699999988079073D);
+
+        assertFalse(collision.blocked(position),
+                "Reconstructing a native position must not turn wall contact into overlap"
+        );
+        assertTrue(obstacles.isEmpty(), "Wall contact must not restore neighboring blocks");
+        assertTrue(collision.blocked(position.clone().add(0, 0, 0.001D)), "Actual wall penetration remains blocked");
+    }
+
     private CraftWorld worldWithCorner() {
+        return this.worldWithCorner(36, 93, 97);
+    }
+
+    private CraftWorld worldWithCorner(int minimumX, int ceilingY, int wallZ) {
         CraftWorld world = mock(CraftWorld.class);
         WorldServer nativeWorld = mock(WorldServer.class);
         Block air = mock(Block.class);
@@ -57,7 +75,8 @@ class BotCollisionTest {
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(call -> {
                     int x = call.getArgument(0), y = call.getArgument(1), z = call.getArgument(2);
-                    return y >= 93 || x <= 35 || z >= 97 ? stone : air;
+                    if (y >= ceilingY || x < minimumX || z >= wallZ) return stone;
+                    return air;
                 }
         );
         when(nativeWorld.isLoaded(any(BlockPosition.class))).thenReturn(true);

@@ -13,6 +13,7 @@ public final class BotCollision {
     // Match Entity.setPosition's float dimensions before widening them to doubles.
     private static final double HALF_WIDTH = 0.6F / 2.0F;
     private static final double HEIGHT = 1.8F;
+    private static final double COLLISION_EPSILON = 1.0E-7D;
     private final BiConsumer<World, Block> obstacleHandler;
 
     public BotCollision(BiConsumer<World, Block> obstacleHandler) {
@@ -24,7 +25,8 @@ public final class BotCollision {
     }
 
     public boolean blocked(Location location) {
-        AxisAlignedBB bounds = bounds(location);
+        // Native positions reconstructed from a moved hitbox can overlap a touching wall by roundoff.
+        AxisAlignedBB bounds = bounds(location).grow(-COLLISION_EPSILON, -COLLISION_EPSILON, -COLLISION_EPSILON);
         for (int x = (int) Math.floor(bounds.a); x <= Math.floor(Math.nextDown(bounds.d)); x++) {
             for (int z = (int) Math.floor(bounds.c); z <= Math.floor(Math.nextDown(bounds.f)); z++) {
                 for (int y = (int) Math.floor(bounds.b); y <= Math.floor(Math.nextDown(bounds.e)); y++) {
