@@ -16,6 +16,60 @@ class BotNavigatorTest {
     }
 
     @Test
+    void fallenPatrolDiscardsTheOldPathAndRecoversAtItsCurrentGoal() {
+        BotPathfinder pathfinder = mock(BotPathfinder.class);
+        BotNavigator.Context context = mock(BotNavigator.Context.class);
+        when(context.allowed(any())).thenReturn(true);
+        World world = mock(World.class);
+        Location start = new Location(world, .5, 82, .5), goal = new Location(world, 6.5, 82, .5);
+        Location next = new Location(world, 1.5, 82, .5);
+        BotNavigator.Settings settings = mock(BotNavigator.Settings.class);
+        when(settings.movementSpeed()).thenReturn(1.0);
+        when(pathfinder.find(settings, start, goal)).thenReturn(List.of(next, goal));
+        when(pathfinder.isWalkable(any())).thenReturn(true);
+        when(pathfinder.furthestDirectPoint(any(), anyList(), anyInt(), anyDouble())).thenReturn(-1);
+        BotNavigator navigator = new BotNavigator(pathfinder, 0);
+        navigator.navigate(settings, start, goal, 1, 1, false, false, false, context);
+
+        Location fallen = start.clone();
+        fallen.setY(-80);
+        BotNavigator.Result result = navigator.navigate(
+                settings, fallen, goal, 1, 2, false, false, false, context
+        );
+
+        assertTrue(result.aborted(), "An unreachable elevated path must not keep a fallen patrol navigating forever");
+        verify(pathfinder, atLeastOnce()).find(settings, fallen, goal);
+        verify(context).recover(goal);
+    }
+
+    @Test
+    void stationaryPatrolRecoversEvenWhenItsPathRemainsWalkable() {
+        BotPathfinder pathfinder = mock(BotPathfinder.class);
+        BotNavigator.Context context = mock(BotNavigator.Context.class);
+        when(context.allowed(any())).thenReturn(true);
+        World world = mock(World.class);
+        Location start = new Location(world, .5, 64, .5), goal = new Location(world, 6.5, 64, .5);
+        BotNavigator.Settings settings = mock(BotNavigator.Settings.class);
+        when(settings.movementSpeed()).thenReturn(1.0);
+        when(pathfinder.canWalkDirectly(any(), any())).thenReturn(true);
+        BotNavigator navigator = new BotNavigator(pathfinder, 0);
+        BotNavigator.Result result = null;
+        for (int update = 0; update < 102; update++) {
+            if (update % 10 == 0) navigator.reset(update * 10L);
+            result = navigator.navigate(settings, start, goal, 1, update * 10L, false, false, false, context);
+        }
+        assertTrue(result.aborted(), "Stuck detection must work independently of patrol load balancing and movement cadence");
+        verify(context).recover(goal);
+
+        clearInvocations(context);
+        when(settings.movementSpeed()).thenReturn(0.0);
+        for (int update = 0; update < 200; update++) {
+            navigator.navigate(settings, start, goal, 1, 2000L + update, false, false, false, context);
+        }
+        verify(context, never()).recover(any());
+    }
+
+    @Test
     void displacedPatrolContinuesFromAReachableForwardNodeInsteadOfReturningToTheOldPath() {
         BlockWorld world = mock(BlockWorld.class);
         when(world.getMaxHeight()).thenReturn(256);

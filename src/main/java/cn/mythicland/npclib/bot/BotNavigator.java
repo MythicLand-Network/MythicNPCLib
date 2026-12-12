@@ -1,5 +1,6 @@
 package cn.mythicland.npclib.bot;
 
+import cn.mythicland.framework.navigation.NavigationProgress;
 import org.bukkit.Location;
 
 import java.util.List;
@@ -8,6 +9,7 @@ public final class BotNavigator {
     private static final double PATH_SHORTCUT_RANGE_SQUARED = 24 * 24;
 
     public interface Settings extends BotMovement.Settings, BotPathfinder.Settings {
+        double movementSpeed();
     }
 
     public interface Context {
@@ -26,6 +28,8 @@ public final class BotNavigator {
     }
 
     private final BotPathfinder pathfinder;
+    private final NavigationProgress progress = new NavigationProgress(100, .01);
+    private Location progressGoal;
     private List<Location> path = List.of();
     private int pathIndex;
     private long nextPath;
@@ -36,6 +40,7 @@ public final class BotNavigator {
     }
 
     public void reset(long nextPath) {
+        // Replanning the same goal must not restart its stuck detection.
         this.path = List.of();
         this.pathIndex = 0;
         this.nextPath = nextPath;
@@ -60,6 +65,16 @@ public final class BotNavigator {
             goal = new Location(location.getWorld(), config.x(), config.y(), config.z());
             this.path = List.of();
             this.pathIndex = 0;
+        }
+        if (descending || goal == null || !goal.equals(this.progressGoal)) {
+            this.progress.reset();
+            this.progressGoal = goal;
+        }
+        if (!config.battle() && !descending && goal != null && config.movementSpeed() > 0
+                && this.progress.isStuck(location.getX(), location.getY(), location.getZ())) {
+            this.reset(tick);
+            context.recover(goal);
+            return new Result(null, false, true);
         }
         this.advance(config, location);
         if (!this.path.isEmpty() && this.pathIndex >= this.path.size()) {
@@ -121,6 +136,7 @@ public final class BotNavigator {
 
     private boolean invalid(Location location, Location next) {
         return !this.pathfinder.isWalkable(next)
+                || next.getY() - location.getY() > 1.25
                 || next.getBlockY() == location.getBlockY() && !this.canReach(location, next);
     }
 
